@@ -100,14 +100,16 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
 
 ---
 
-## PENDÊNCIAS DA AUDITORIA INICIAL (2026-12-01)
+## DECISÕES REGISTRADAS
 
-Registro do estado encontrado. Remover cada item conforme for resolvido:
+- **Pacote-base:** `br.edu.ifce.eventif`. O pacote `br.edu.if.eventif` é inválido em Java,
+  pois `if` é palavra reservada e não pode ser usado como identificador de pacote.
+- **Spring Boot:** 3.5.16 (última versão da linha 3.x), com Security 6 e starter `-web`.
+- **Lombok:** ausente do projeto, conforme a regra 6.
+- **Banco local:** PostgreSQL via `docker compose` na porta **5433** (a 5432 já é usada
+  pelo PostgreSQL do sistema), com os bancos `eventif` e `eventif_test`.
+  As credenciais de desenvolvimento têm valores padrão e podem ser sobrescritas por
+  variáveis de ambiente; nenhum segredo real é versionado.
+- **Testes:** usam o banco `eventif_test`, criado pelo script em `docker/init/`.
+  Portanto, `docker compose up -d` deve rodar antes de `./mvnw test`.
 
-- O repositório está vazio: `pom.xml`, `src/`, `mvnw`, `.gitignore` e `README.md` não existem.
-- Não há repositório Git inicializado nem identidade Git configurada (`user.name`/`user.email`).
-- O scaffold anterior usava Spring Boot **4.2.0**, mas a tecnologia obrigatória é **3.x**.
-- O scaffold anterior incluía **Lombok**, proibido pela regra 6.
-- O scaffold anterior usava o nome/artefato/pacote `crudJava`; o projeto é **EventIF**.
-- Não há `Dockerfile` nem `docker-compose.yml`, embora Docker seja obrigatório.
-- O banco `crudjava` não existe no PostgreSQL local; conexões TCP exigem senha.
