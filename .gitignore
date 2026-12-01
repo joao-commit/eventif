@@ -26,6 +26,9 @@ replay_pid*
 ### Maven ###
 target/
 
+### Variaveis de ambiente locais (nunca versionar) ###
+.env
+
 ### IDEs ###
 .idea/
 *.iml

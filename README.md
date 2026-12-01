@@ -6,9 +6,22 @@ Sistema de Gestão de Eventos Acadêmicos — IFCE (Tópicos em Java para a Web)
 
 - Java 21
 - Spring Boot 3.5.16 (Spring MVC, Thymeleaf, Spring Data JPA/Hibernate, Spring Security 6)
-- PostgreSQL
+- PostgreSQL na aplicação e H2 nos testes
 - Maven (wrapper incluso)
 - Docker (PostgreSQL local)
+
+## Configuração
+
+Copie o exemplo e ajuste os valores se necessário:
+
+```bash
+cp .env.example .env
+```
+
+O `.env` não é versionado e é lido pelo Spring Boot **e** pelo `docker compose`.
+Variáveis disponíveis: `DB_NAME`, `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
+Sem o `.env`, a aplicação usa os valores padrão de desenvolvimento declarados em
+`src/main/resources/application.properties`.
 
 ## Como executar
 
@@ -31,27 +44,25 @@ Sistema de Gestão de Eventos Acadêmicos — IFCE (Tópicos em Java para a Web)
 
 ## Banco de dados
 
-O `docker-compose.yml` cria o banco `eventif` (usuário/senha `eventif`) e também o
-banco `eventif_test`, usado pelos testes automatizados.
-
-As credenciais de desenvolvimento podem ser sobrescritas por variáveis de ambiente
-(`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) e a aplicação aceita
-`DB_URL`, `DB_USERNAME`, `DB_PASSWORD` e `DB_TEST_URL`.
+O `docker-compose.yml` cria o banco `eventif` com usuário/senha `eventif` (valores de
+desenvolvimento, sobrescritos pelas variáveis do `.env`). Não há credenciais reais no
+repositório.
 
 ## Testes
 
 ```bash
-docker compose up -d   # necessario: os testes usam o banco eventif_test
 ./mvnw test
 ```
+
+Os testes usam H2 em memória (`src/test/resources/application.properties`), então não
+dependem do PostgreSQL nem do Docker.
 
 ## Estrutura
 
 ```
 src/main/java/br/edu/ifce/eventif/     codigo da aplicacao
-src/main/resources/templates/        paginas Thymeleaf
-src/main/resources/static/           CSS, JS e imagens
-docker/init/                         scripts de inicializacao do PostgreSQL
+src/main/resources/templates/          paginas Thymeleaf
+src/main/resources/static/             CSS, JS e imagens
 ```
 
 As regras permanentes do projeto estão em [AGENTS.md](AGENTS.md).

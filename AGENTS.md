@@ -107,9 +107,11 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
 - **Spring Boot:** 3.5.16 (última versão da linha 3.x), com Security 6 e starter `-web`.
 - **Lombok:** ausente do projeto, conforme a regra 6.
 - **Banco local:** PostgreSQL via `docker compose` na porta **5433** (a 5432 já é usada
-  pelo PostgreSQL do sistema), com os bancos `eventif` e `eventif_test`.
+  pelo PostgreSQL do sistema), com o banco `eventif`.
   As credenciais de desenvolvimento têm valores padrão e podem ser sobrescritas por
   variáveis de ambiente; nenhum segredo real é versionado.
-- **Testes:** usam o banco `eventif_test`, criado pelo script em `docker/init/`.
-  Portanto, `docker compose up -d` deve rodar antes de `./mvnw test`.
+- **Configuração local:** as variáveis ficam em `.env` (ignorado pelo Git), criado a
+  partir de `.env.example`. O Spring Boot importa esse arquivo automaticamente.
+- **Testes:** usam H2 em memória (`src/test/resources/application.properties`), portanto
+  não dependem de Docker nem do PostgreSQL.
 
