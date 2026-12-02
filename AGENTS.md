@@ -131,6 +131,13 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
 - **Cadastro público:** toda conta criada em `/cadastro` recebe automaticamente o
   perfil `PARTICIPANTE`; a senha é armazenada como hash BCrypt. A duplicidade de
   e-mail é exibida como erro do campo, e o sucesso é comunicado por flash attribute.
+- **Área administrativa:** `/admin` e `/admin/**` exigem `ROLE_ADMIN`. O administrador
+  gerencia categorias (criar, editar e excluir, com bloqueio de exclusão de categoria
+  que possui eventos) e consulta usuários, concedendo ou retirando apenas
+  `ORGANIZADOR`. Nome, e-mail, senha e situação das contas não são editáveis nessa
+  área. `ADMIN` e `PARTICIPANTE` não são removidos pela interface; se a conta ficaria
+  sem perfil ao retirar `ORGANIZADOR`, o `PARTICIPANTE` é readicionado. A coleção de
+  perfis é um `Set`, e a concessão repetida é recusada para não duplicar vínculos.
 
 ## MODELO DE DADOS
 

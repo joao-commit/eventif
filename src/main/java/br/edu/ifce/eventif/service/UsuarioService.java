@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.edu.ifce.eventif.dto.UsuarioForm;
 import br.edu.ifce.eventif.exception.EmailJaCadastradoException;
 import br.edu.ifce.eventif.exception.RecursoNaoEncontradoException;
+import br.edu.ifce.eventif.exception.RegraNegocioException;
 import br.edu.ifce.eventif.model.Perfil;
 import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.repository.PerfilRepository;
@@ -19,6 +20,8 @@ import br.edu.ifce.eventif.repository.UsuarioRepository;
 public class UsuarioService {
 
 	private static final String PERFIL_PARTICIPANTE = "PARTICIPANTE";
+
+	private static final String PERFIL_ORGANIZADOR = "ORGANIZADOR";
 
 	private final UsuarioRepository usuarioRepository;
 
@@ -74,6 +77,53 @@ public class UsuarioService {
 		return usuarioRepository.findByAtivoTrue();
 	}
 
+	/**
+	 * Lista todos os usuarios para o painel administrativo. Diferente de
+	 * {@link #listarAtivos()}, inclui contas desativadas para que o
+	 * administrador veja a situacao de cada uma.
+	 */
+	@Transactional(readOnly = true)
+	public List<Usuario> listarTodos() {
+		return usuarioRepository.findAllByOrderByNomeAsc();
+	}
+
+	/**
+	 * Concede o perfil ORGANIZADOR. A relacao e um {@link java.util.Set}, mas a
+	 * verificacao evita que uma acao repetida seja tratada como sucesso sem
+	 * alteracao real e mantem a operacao idempotente do ponto de vista do banco.
+	 */
+	@Transactional
+	public Usuario concederOrganizador(Long usuarioId) {
+		Usuario usuario = buscarPorId(usuarioId);
+		if (possuiPerfil(usuario, PERFIL_ORGANIZADOR)) {
+			throw new RegraNegocioException(
+					"O usuario " + usuario.getNome() + " ja possui o perfil ORGANIZADOR.");
+		}
+
+		usuario.getPerfis().add(obterPerfil(PERFIL_ORGANIZADOR));
+		return usuarioRepository.save(usuario);
+	}
+
+	/**
+	 * Retira o perfil ORGANIZADOR sem tocar em ADMIN ou PARTICIPANTE. Se o
+	 * usuario ficaria sem nenhum perfil, o PARTICIPANTE (perfil padrao do
+	 * cadastro) e garantido, para que a conta continue utilizavel. O perfil
+	 * ADMIN nunca e removido por esta operacao, preservando o acesso
+	 * administrativo.
+	 */
+	@Transactional
+	public Usuario removerOrganizador(Long usuarioId) {
+		Usuario usuario = buscarPorId(usuarioId);
+		if (!possuiPerfil(usuario, PERFIL_ORGANIZADOR)) {
+			throw new RegraNegocioException(
+					"O usuario " + usuario.getNome() + " nao possui o perfil ORGANIZADOR.");
+		}
+
+		usuario.getPerfis().removeIf(perfil -> PERFIL_ORGANIZADOR.equals(perfil.getNome()));
+		garantirPerfilParticipante(usuario);
+		return usuarioRepository.save(usuario);
+	}
+
 	/** Adiciona um perfil ao usuario; usado pelo administrador. */
 	@Transactional
 	public Usuario atribuirPerfil(Long usuarioId, String nomePerfil) {
@@ -102,6 +152,25 @@ public class UsuarioService {
 			perfil.setNome(PERFIL_PARTICIPANTE);
 			return perfilRepository.save(perfil);
 		});
+	}
+
+	/**
+	 * Ao retirar o ultimo perfil, a conta permaneceria autenticavel mas sem
+	 * nenhuma autorizacao. Nesse caso o PARTICIPANTE e readicionado.
+	 */
+	private void garantirPerfilParticipante(Usuario usuario) {
+		if (usuario.getPerfis().isEmpty()) {
+			usuario.getPerfis().add(obterOuCriarPerfilParticipante());
+		}
+	}
+
+	private boolean possuiPerfil(Usuario usuario, String nomePerfil) {
+		return usuario.getPerfis().stream().anyMatch(perfil -> nomePerfil.equals(perfil.getNome()));
+	}
+
+	private Perfil obterPerfil(String nomePerfil) {
+		return perfilRepository.findByNome(nomePerfil)
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Perfil nao encontrado: " + nomePerfil + "."));
 	}
 
 	private String normalizarEmail(String email) {

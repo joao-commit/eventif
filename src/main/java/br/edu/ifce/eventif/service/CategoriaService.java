@@ -38,7 +38,7 @@ public class CategoriaService {
 
 	@Transactional
 	public Categoria criar(CategoriaForm form) {
-		String nome = form.getNome().trim();
+		String nome = validarNome(form.getNome());
 		if (categoriaRepository.existsByNome(nome)) {
 			throw new CategoriaDuplicadaException();
 		}
@@ -51,7 +51,7 @@ public class CategoriaService {
 	@Transactional
 	public Categoria atualizar(Long categoriaId, CategoriaForm form) {
 		Categoria categoria = buscarPorId(categoriaId);
-		String nome = form.getNome().trim();
+		String nome = validarNome(form.getNome());
 		categoriaRepository.findByNome(nome)
 				.filter(outra -> !outra.getId().equals(categoriaId))
 				.ifPresent(outra -> {
@@ -69,6 +69,17 @@ public class CategoriaService {
 			throw new RegraNegocioException("Nao e possivel excluir uma categoria que possui eventos.");
 		}
 		categoriaRepository.delete(categoria);
+	}
+
+	/**
+	 * O formulario tambem valida o campo, mas o servico protege a regra para
+	 * qualquer chamada direta (ex.: testes ou futuras telas).
+	 */
+	private String validarNome(String nome) {
+		if (nome == null || nome.isBlank()) {
+			throw new RegraNegocioException("O nome da categoria e obrigatorio.");
+		}
+		return nome.trim();
 	}
 
 }

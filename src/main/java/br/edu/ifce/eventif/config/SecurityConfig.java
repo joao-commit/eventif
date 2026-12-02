@@ -25,7 +25,7 @@ public class SecurityConfig {
 								"/images/**", "/webjars/**", "/error", "/favicon.ico")
 						.permitAll()
 						.requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
-						.requestMatchers("/admin/**").hasRole("ADMIN")
+						.requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
 				.formLogin(formulario -> formulario
 						.loginPage("/login")

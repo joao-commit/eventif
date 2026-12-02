@@ -45,6 +45,20 @@ Sem o `.env`, a aplicação usa os valores padrão de desenvolvimento declarados
 > O login fica em <http://localhost:8080/login>. As rotas públicas são `/`,
 > `/eventos/**`, `/cadastro` e `/login`; as demais exigem autenticação.
 
+## Área administrativa
+
+As rotas `/admin` e `/admin/**` exigem `ROLE_ADMIN`:
+
+| Rota | Funcionalidade |
+| --- | --- |
+| `/admin` | painel com atalhos e totais |
+| `/admin/categorias` | listar, criar, editar e excluir categorias |
+| `/admin/usuarios` | listar usuários e conceder/retirar `ORGANIZADOR` |
+
+Categorias com eventos vinculados não podem ser excluídas. Na tela de usuários, os
+dados de autenticação (nome, e-mail, senha e situação) são apenas exibidos; o perfil
+`ADMIN` não é removível e o `PARTICIPANTE` é mantido como perfil padrão.
+
 ## Acesso de demonstração
 
 Na primeira execução, `DataInitializer` cria os perfis `ADMIN`, `ORGANIZADOR` e

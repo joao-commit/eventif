@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="${edicao} ? 'Editar categoria - EventIF' : 'Nova categoria - EventIF'">
+		Categoria - EventIF
+	</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/admin}">Administração</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/admin/categorias}">Categorias</a></li>
+				<li class="breadcrumb-item active" aria-current="page"
+					th:text="${edicao} ? 'Editar' : 'Nova'">Nova</li>
+			</ol>
+		</nav>
+
+		<div class="row justify-content-center">
+			<div class="col-12 col-lg-8">
+				<div class="card border-0 shadow-sm">
+					<div class="card-body p-4 p-md-5">
+						<h1 class="h3 fw-bold mb-2"
+							th:text="${edicao} ? 'Editar categoria' : 'Nova categoria'">
+							Nova categoria
+						</h1>
+						<p class="text-secondary mb-4">
+							O nome deve ser único entre as categorias cadastradas.
+						</p>
+
+						<form th:action="${edicao} ? @{/admin/categorias/{id}(id=${categoriaId})} : @{/admin/categorias}"
+							th:object="${categoriaForm}" method="post" novalidate>
+							<div class="mb-3">
+								<label for="nome" class="form-label fw-semibold">Nome</label>
+								<input type="text" id="nome" class="form-control" th:field="*{nome}"
+									th:errorclass="is-invalid" maxlength="80"
+									placeholder="Ex.: Tecnologia" required>
+								<div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}"
+									th:errors="*{nome}">Informe o nome da categoria.</div>
+							</div>
+
+							<div class="d-flex flex-wrap gap-2 mt-4">
+								<button type="submit" class="btn btn-primary fw-semibold"
+									th:text="${edicao} ? 'Salvar alterações' : 'Criar categoria'">
+									Criar categoria
+								</button>
+								<a class="btn btn-outline-secondary" th:href="@{/admin/categorias}">Cancelar</a>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+</body>
+</html>

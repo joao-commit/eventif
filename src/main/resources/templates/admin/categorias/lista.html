@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title>Categorias - Administração - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/admin}">Administração</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Categorias</li>
+			</ol>
+		</nav>
+
+		<div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+			<div>
+				<h1 class="h3 fw-bold mb-1">Categorias</h1>
+				<p class="text-secondary mb-0">
+					Classificação dos eventos. Categorias com eventos vinculados não podem
+					ser excluídas.
+				</p>
+			</div>
+			<a class="btn btn-primary" th:href="@{/admin/categorias/nova}">Nova categoria</a>
+		</div>
+
+		<div th:if="${#lists.isEmpty(categorias)}" class="alert alert-info" role="alert">
+			Nenhuma categoria cadastrada. Crie a primeira categoria para classificar os
+			eventos.
+		</div>
+
+		<div th:unless="${#lists.isEmpty(categorias)}" class="card border-0 shadow-sm overflow-hidden">
+			<div class="table-responsive">
+				<table class="table table-hover align-middle mb-0">
+					<caption class="visually-hidden">Categorias cadastradas e ações disponíveis</caption>
+					<thead class="table-light">
+						<tr>
+							<th scope="col">Nome</th>
+							<th scope="col" class="text-end">Ações</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="categoria : ${categorias}">
+							<td class="fw-semibold" th:text="${categoria.nome}">Tecnologia</td>
+							<td class="text-end">
+								<div class="d-flex flex-wrap justify-content-end gap-2">
+									<a class="btn btn-sm btn-outline-primary"
+										th:href="@{/admin/categorias/{id}/editar(id=${categoria.id})}">Editar</a>
+									<form th:action="@{/admin/categorias/{id}/excluir(id=${categoria.id})}"
+										method="post" class="d-inline"
+										onsubmit="return confirm('Excluir a categoria selecionada? Esta ação não pode ser desfeita.');">
+										<button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+									</form>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="mt-4">
+			<a class="btn btn-outline-secondary" th:href="@{/admin}">&larr; Voltar ao painel</a>
+		</div>
+	</main>
+
+</body>
+</html>

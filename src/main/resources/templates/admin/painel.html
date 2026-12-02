@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title>Painel administrativo - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Administração</li>
+			</ol>
+		</nav>
+
+		<section class="eventif-hero p-4 p-md-5 mb-4 rounded-4">
+			<span class="badge eventif-hero-badge mb-3">Área restrita</span>
+			<h1 class="display-6 fw-bold mb-3">Painel administrativo</h1>
+			<p class="lead mb-0">
+				Gerencie as categorias de eventos e os perfis de acesso dos usuários
+				do EventIF.
+			</p>
+		</section>
+
+		<div class="row row-cols-1 row-cols-md-2 g-4">
+			<div class="col">
+				<article class="card h-100 border-0 shadow-sm eventif-card">
+					<div class="card-body d-flex flex-column p-4">
+						<div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+							<h2 class="h4 fw-bold mb-0">Categorias</h2>
+							<span class="badge rounded-pill text-bg-light border"
+								th:text="|${totalCategorias} categoria(s)|">0 categoria(s)</span>
+						</div>
+						<p class="text-secondary flex-grow-1 mb-4">
+							Cadastre, renomeie e remova as categorias usadas para classificar
+							os eventos. Uma categoria com eventos vinculados não pode ser
+							excluída.
+						</p>
+						<div class="d-flex flex-wrap gap-2">
+							<a class="btn btn-primary" th:href="@{/admin/categorias}">Gerenciar categorias</a>
+							<a class="btn btn-outline-primary" th:href="@{/admin/categorias/nova}">Nova categoria</a>
+						</div>
+					</div>
+				</article>
+			</div>
+
+			<div class="col">
+				<article class="card h-100 border-0 shadow-sm eventif-card">
+					<div class="card-body d-flex flex-column p-4">
+						<div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+							<h2 class="h4 fw-bold mb-0">Usuários</h2>
+							<span class="badge rounded-pill text-bg-light border"
+								th:text="|${totalUsuarios} usuário(s)|">0 usuário(s)</span>
+						</div>
+						<p class="text-secondary flex-grow-1 mb-4">
+							Consulte a situação e os perfis de cada conta e conceda ou retire
+							o perfil de organizador. Os dados de autenticação não são
+							alterados por esta área.
+						</p>
+						<div>
+							<a class="btn btn-primary" th:href="@{/admin/usuarios}">Gerenciar usuários</a>
+						</div>
+					</div>
+				</article>
+			</div>
+		</div>
+
+		<div class="alert alert-info mt-4 mb-0" role="alert">
+			<strong>Perfis protegidos:</strong> o perfil ADMIN não pode ser removido por
+			esta interface e o perfil PARTICIPANTE é mantido como perfil padrão das
+			contas.
+		</div>
+	</main>
+
+</body>
+</html>

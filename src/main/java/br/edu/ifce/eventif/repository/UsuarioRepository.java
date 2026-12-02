@@ -20,4 +20,12 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 	/** Lista apenas os usuarios ativos. */
 	List<Usuario> findByAtivoTrue();
 
+	/**
+	 * Lista todos os usuarios em ordem alfabetica, ja carregando os perfis. A
+	 * tela administrativa acessa a colecao depois que a transacao terminou, e
+	 * o open-in-view esta desligado.
+	 */
+	@EntityGraph(attributePaths = { "perfis" })
+	List<Usuario> findAllByOrderByNomeAsc();
+
 }
