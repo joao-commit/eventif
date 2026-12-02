@@ -148,8 +148,9 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   de `usuario_id` e `atividade_id`. As coleções `@OneToMany` usam `mappedBy`.
 - **Carregamento:** associações `@ManyToOne` são `LAZY` e não há `cascade`/`orphanRemoval`;
   remoções e carregamentos são responsabilidade da camada de serviço.
-- **Unicidade:** `usuarios.email`, `perfis.nome`, `categorias.nome` e a combinação
-  `inscricoes(usuario_id, atividade_id)`.
+- **Unicidade:** `usuarios.email`, `perfis.nome`, `categorias.nome`, a combinação
+  `inscricoes(usuario_id, atividade_id)` e a combinação
+  `usuarios_perfis(usuario_id, perfil_id)`.
 - **equals/hashCode/toString:** baseados no `id` (hashCode constante por classe) e sem
   navegar por associações, evitando recursão entre entidades.
 

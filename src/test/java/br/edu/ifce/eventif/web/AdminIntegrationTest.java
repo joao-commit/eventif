@@ -313,6 +313,104 @@ class AdminIntegrationTest {
 		assertThat(nomesDosPerfis(atualizado)).contains("PARTICIPANTE");
 	}
 
+	@Test
+	void participanteEOrganizadorNaoAcessamTelasAdministrativas() throws Exception {
+		String[] rotas = { "/admin/categorias", "/admin/categorias/nova", "/admin/usuarios" };
+
+		for (String rota : rotas) {
+			mockMvc.perform(get(rota).with(user("participante").roles("PARTICIPANTE")))
+					.andExpect(status().isForbidden());
+
+			mockMvc.perform(get(rota).with(user("organizador").roles("ORGANIZADOR")))
+					.andExpect(status().isForbidden());
+
+			mockMvc.perform(get(rota))
+					.andExpect(status().is3xxRedirection())
+					.andExpect(redirectedUrlPattern("**/login"));
+		}
+	}
+
+	@Test
+	void administradorNaoEditaCategoriaParaNomeDuplicado() throws Exception {
+		Categoria gestao = categoriaRepository.findByNome("Gestao").orElseThrow();
+		CategoriaForm form = new CategoriaForm();
+		form.setNome("Pesquisa");
+		categoriaService.criar(form);
+
+		mockMvc.perform(post("/admin/categorias/{id}", gestao.getId()).with(administrador()).with(csrf())
+				.param("nome", "Pesquisa"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("admin/categorias/formulario"))
+				.andExpect(model().attributeHasFieldErrors("categoriaForm", "nome"))
+				.andExpect(content().string(containsString(
+						"Ja existe uma categoria cadastrada com este nome.")));
+
+		assertThat(categoriaRepository.findByNome("Gestao")).isPresent();
+	}
+
+	@Test
+	void administradorNaoEditaCategoriaComNomeEmBranco() throws Exception {
+		Categoria gestao = categoriaRepository.findByNome("Gestao").orElseThrow();
+
+		mockMvc.perform(post("/admin/categorias/{id}", gestao.getId()).with(administrador()).with(csrf())
+				.param("nome", "   "))
+				.andExpect(status().isOk())
+				.andExpect(view().name("admin/categorias/formulario"))
+				.andExpect(model().attributeHasFieldErrors("categoriaForm", "nome"))
+				.andExpect(content().string(containsString("O nome da categoria e obrigatorio")));
+
+		assertThat(categoriaRepository.findByNome("Gestao")).isPresent();
+	}
+
+	@Test
+	void administradorRecebeMensagemAoExcluirCategoriaInexistente() throws Exception {
+		mockMvc.perform(post("/admin/categorias/{id}/excluir", 999999L)
+				.with(administrador()).with(csrf()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/admin/categorias"))
+				.andExpect(flash().attribute("mensagemErro", containsString("nao encontrada")));
+	}
+
+	@Test
+	void administradorRecebeMensagemAoConcederOrganizadorParaUsuarioInexistente() throws Exception {
+		mockMvc.perform(post("/admin/usuarios/{id}/organizador", 999999L)
+				.with(administrador()).with(csrf()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/admin/usuarios"))
+				.andExpect(flash().attribute("mensagemErro", containsString("nao encontrado")));
+	}
+
+	@Test
+	void administradorRecebeMensagemAoRemoverOrganizadorDeUsuarioInexistente() throws Exception {
+		mockMvc.perform(post("/admin/usuarios/{id}/organizador/remover", 999999L)
+				.with(administrador()).with(csrf()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/admin/usuarios"))
+				.andExpect(flash().attribute("mensagemErro", containsString("nao encontrado")));
+	}
+
+	@Test
+	void administradorNaoRemoveOrganizadorRepetidamente() throws Exception {
+		Usuario participante = usuarioRepository.findByEmail(participanteEmail).orElseThrow();
+
+		mockMvc.perform(post("/admin/usuarios/{id}/organizador/remover", participante.getId())
+				.with(administrador()).with(csrf()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/admin/usuarios"))
+				.andExpect(flash().attribute("mensagemErro", containsString("nao possui")));
+	}
+
+	@Test
+	void listaUsuariosExibeContaInativa() throws Exception {
+		Usuario participante = usuarioRepository.findByEmail(participanteEmail).orElseThrow();
+		participante.setAtivo(Boolean.FALSE);
+		usuarioRepository.saveAndFlush(participante);
+
+		mockMvc.perform(get("/admin/usuarios").with(administrador()))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Inativo")));
+	}
+
 	private RequestPostProcessor administrador() {
 		return user(adminEmail).roles("ADMIN");
 	}

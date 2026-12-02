@@ -49,7 +49,9 @@ public class Usuario {
 
 	/**
 	 * Lado proprietario da relacao Usuario x Perfil: e esta entidade que define
-	 * a tabela de juncao e as chaves estrangeiras.
+	 * a tabela de juncao e as chaves estrangeiras. A chave primaria composta da
+	 * tabela de juncao impede que o mesmo par usuario/perfil seja gravado duas
+	 * vezes.
 	 */
 	@ManyToMany
 	@JoinTable(name = "usuarios_perfis",
