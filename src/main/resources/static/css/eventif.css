@@ -1,0 +1,130 @@
+/* Identidade visual do EventIF: verde institucional, superfícies claras e
+   cartões com sombra suave. O Bootstrap continua responsável pelo grid e
+   pelos componentes; aqui apenas ajustamos as cores da marca. */
+
+:root {
+	--eventif-primary: #146c43;
+	--eventif-primary-dark: #0b3d2c;
+	--eventif-primary-light: #e7f4ed;
+	--eventif-accent: #20c997;
+	--bs-link-color: #146c43;
+	--bs-link-hover-color: #0b3d2c;
+}
+
+body {
+	background-color: #f4f7f5;
+	color: #1f2d2a;
+}
+
+.btn-primary {
+	--bs-btn-bg: var(--eventif-primary);
+	--bs-btn-border-color: var(--eventif-primary);
+	--bs-btn-hover-bg: #0f5132;
+	--bs-btn-hover-border-color: #0f5132;
+	--bs-btn-active-bg: #0b3d2c;
+	--bs-btn-active-border-color: #0b3d2c;
+	--bs-btn-disabled-bg: #6c9c82;
+	--bs-btn-disabled-border-color: #6c9c82;
+}
+
+.btn-outline-primary {
+	--bs-btn-color: var(--eventif-primary);
+	--bs-btn-border-color: var(--eventif-primary);
+	--bs-btn-hover-bg: var(--eventif-primary);
+	--bs-btn-hover-border-color: var(--eventif-primary);
+	--bs-btn-active-bg: var(--eventif-primary-dark);
+	--bs-btn-active-border-color: var(--eventif-primary-dark);
+}
+
+.eventif-header {
+	background: linear-gradient(120deg, var(--eventif-primary-dark) 0%,
+		var(--eventif-primary) 55%, #1a8f5d 100%);
+}
+
+.eventif-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 0.9rem;
+	background-color: rgba(255, 255, 255, 0.16);
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	font-size: 1.35rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+}
+
+.eventif-navbar .nav-link {
+	color: #31443d;
+	font-weight: 600;
+	border-radius: 0.5rem;
+	padding: 0.4rem 0.7rem;
+}
+
+.eventif-navbar .nav-link:hover,
+.eventif-navbar .nav-link:focus {
+	background-color: var(--eventif-primary-light);
+	color: var(--eventif-primary-dark);
+}
+
+.eventif-hero {
+	background: radial-gradient(circle at top right, rgba(32, 201, 151, 0.28),
+		transparent 45%),
+		linear-gradient(120deg, #0b3d2c 0%, #146c43 60%, #1a8f5d 100%);
+	color: #ffffff;
+}
+
+.eventif-hero .lead {
+	color: rgba(255, 255, 255, 0.88);
+}
+
+.eventif-hero-badge {
+	background-color: rgba(255, 255, 255, 0.18);
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	color: #ffffff;
+}
+
+.eventif-detail-header {
+	background: linear-gradient(120deg, #103d2e 0%, #146c43 70%, #1a8f5d 100%);
+}
+
+.eventif-card {
+	border-radius: 1rem;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.eventif-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 0.75rem 1.5rem rgba(11, 61, 44, 0.14) !important;
+}
+
+.eventif-card .card-title a:hover {
+	color: var(--eventif-primary) !important;
+}
+
+.eventif-footer {
+	background-color: var(--eventif-primary-dark);
+}
+
+.eventif-pre-line {
+	white-space: pre-line;
+}
+
+.breadcrumb-item a {
+	text-decoration: none;
+}
+
+.table > :not(caption) > * > * {
+	vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eventif-card {
+		transition: none;
+	}
+
+	.eventif-card:hover {
+		transform: none;
+	}
+}

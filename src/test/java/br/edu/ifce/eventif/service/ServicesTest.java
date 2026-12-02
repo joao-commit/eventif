@@ -108,6 +108,7 @@ class ServicesTest {
 		assertThat(salvo.getEmail()).isEqualTo("novo@ifce.edu.br");
 		assertThat(salvo.getSenha()).isNotEqualTo("senhaSegura1");
 		assertThat(salvo.getSenha()).startsWith("$2");
+		assertThat(salvo.getPerfis()).extracting(Perfil::getNome).contains("PARTICIPANTE");
 		assertThat(usuarioService.buscarPorEmail("NOVO@ifce.edu.br").getId()).isEqualTo(salvo.getId());
 	}
 

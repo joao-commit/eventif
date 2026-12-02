@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.edu.ifce.eventif.dto.AtividadeDetalheDTO;
 import br.edu.ifce.eventif.dto.AtividadeForm;
 import br.edu.ifce.eventif.exception.PeriodoInvalidoException;
 import br.edu.ifce.eventif.exception.RecursoNaoEncontradoException;
@@ -67,6 +68,23 @@ public class AtividadeService {
 	@Transactional(readOnly = true)
 	public List<Atividade> listarPorEvento(Long eventoId) {
 		return atividadeRepository.findByEventoIdOrderByInicioAsc(eventoId);
+	}
+
+	/**
+	 * Monta a visao publica das atividades do evento com o total de inscricoes
+	 * de cada uma. O saldo de vagas e do evento (RN05), nao da atividade.
+	 */
+	@Transactional(readOnly = true)
+	public List<AtividadeDetalheDTO> listarDetalhesPorEvento(Long eventoId) {
+		if (!eventoRepository.existsById(eventoId)) {
+			throw new RecursoNaoEncontradoException("Evento nao encontrado.");
+		}
+
+		return atividadeRepository.findByEventoIdOrderByInicioAsc(eventoId).stream()
+				.map(atividade -> new AtividadeDetalheDTO(atividade.getId(), atividade.getTitulo(),
+						atividade.getTipo(), atividade.getMinistrante(), atividade.getInicio(), atividade.getFim(),
+						inscricaoRepository.countByAtividadeId(atividade.getId())))
+				.toList();
 	}
 
 	@Transactional

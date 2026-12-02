@@ -1,30 +1,48 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
 <head>
-	<meta charset="UTF-8">
 	<title>Entrar - EventIF</title>
 </head>
 <body>
 
-	<h1>Entrar no EventIF</h1>
+	<main class="row justify-content-center">
+		<div class="col-12 col-md-8 col-lg-5">
+			<div class="card border-0 shadow-sm">
+				<div class="card-body p-4 p-md-5">
+					<span class="badge text-bg-light border mb-2">Acesso</span>
+					<h1 class="h3 fw-bold mb-2">Entrar no EventIF</h1>
+					<p class="text-secondary mb-4">
+						Informe seu e-mail e senha para acessar o sistema.
+					</p>
 
-	<div th:if="${param.error}" role="alert">Email ou senha invalidos, ou usuario inativo.</div>
-	<div th:if="${param.logout}" role="alert">Voce saiu do sistema.</div>
+					<form th:action="@{/login}" th:object="${loginForm}" method="post" novalidate>
+						<div class="mb-3">
+							<label for="username" class="form-label fw-semibold">E-mail</label>
+							<input type="email" id="username" class="form-control" th:field="*{username}"
+								autocomplete="username" autofocus required
+								placeholder="seu.email@exemplo.com">
+						</div>
 
-	<form th:action="@{/login}" method="post">
-		<p>
-			<label for="username">Email</label><br>
-			<input type="email" id="username" name="username" autofocus required>
-		</p>
-		<p>
-			<label for="password">Senha</label><br>
-			<input type="password" id="password" name="password" required>
-		</p>
-		<button type="submit">Entrar</button>
-	</form>
+						<div class="mb-4">
+							<label for="password" class="form-label fw-semibold">Senha</label>
+							<input type="password" id="password" class="form-control" th:field="*{password}"
+								autocomplete="current-password" required placeholder="Sua senha">
+						</div>
 
-	<p>Nao possui conta? <a th:href="@{/cadastro}">Cadastre-se</a></p>
-	<p><a th:href="@{/}">Voltar para o inicio</a></p>
+						<button type="submit" class="btn btn-primary w-100 fw-semibold">Entrar</button>
+					</form>
+
+					<hr class="my-4">
+
+					<p class="mb-0 text-center small">
+						Ainda não possui conta?
+						<a class="fw-semibold" th:href="@{/cadastro}">Cadastre-se</a>
+					</p>
+				</div>
+			</div>
+		</div>
+	</main>
 
 </body>
 </html>

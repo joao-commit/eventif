@@ -18,6 +18,8 @@ import br.edu.ifce.eventif.repository.UsuarioRepository;
 @Service
 public class UsuarioService {
 
+	private static final String PERFIL_PARTICIPANTE = "PARTICIPANTE";
+
 	private final UsuarioRepository usuarioRepository;
 
 	private final PerfilRepository perfilRepository;
@@ -35,6 +37,9 @@ public class UsuarioService {
 	 * Cadastra um usuario aplicando a RN01 (email unico). O email e normalizado
 	 * (sem espacos e em minusculas) para evitar duplicidades por diferenca de
 	 * caixa. A senha recebida em texto puro e convertida em hash BCrypt.
+	 *
+	 * <p>Todo cadastro publico recebe automaticamente o perfil PARTICIPANTE;
+	 * perfis adicionais sao atribuidos depois pelo administrador.</p>
 	 */
 	@Transactional
 	public Usuario cadastrar(UsuarioForm form) {
@@ -48,6 +53,7 @@ public class UsuarioService {
 		usuario.setEmail(email);
 		usuario.setSenha(passwordEncoder.encode(form.getSenha()));
 		usuario.setAtivo(Boolean.TRUE);
+		usuario.getPerfis().add(obterOuCriarPerfilParticipante());
 		return usuarioRepository.save(usuario);
 	}
 
@@ -84,6 +90,18 @@ public class UsuarioService {
 		Usuario usuario = buscarPorId(usuarioId);
 		usuario.setAtivo(Boolean.FALSE);
 		usuarioRepository.save(usuario);
+	}
+
+	/**
+	 * O perfil PARTICIPANTE e criado na carga inicial, mas o cadastro publico nao
+	 * depende dela: se o perfil ainda nao existir, ele e criado aqui.
+	 */
+	private Perfil obterOuCriarPerfilParticipante() {
+		return perfilRepository.findByNome(PERFIL_PARTICIPANTE).orElseGet(() -> {
+			Perfil perfil = new Perfil();
+			perfil.setNome(PERFIL_PARTICIPANTE);
+			return perfilRepository.save(perfil);
+		});
 	}
 
 	private String normalizarEmail(String email) {

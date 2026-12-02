@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="|${evento.titulo} - EventIF|">Detalhes do evento - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/eventos}">Eventos</a></li>
+				<li class="breadcrumb-item active" aria-current="page"
+					th:text="${evento.titulo}">Evento</li>
+			</ol>
+		</nav>
+
+		<article class="card border-0 shadow-sm mb-4 overflow-hidden">
+			<div class="eventif-detail-header p-4 p-md-5 text-white">
+				<span class="badge text-bg-light border mb-3"
+					th:text="${evento.categoria.nome}">Categoria</span>
+				<h1 class="display-6 fw-bold mb-3" th:text="${evento.titulo}">Título do evento</h1>
+				<p class="lead mb-0 eventif-pre-line" th:text="${evento.descricao}">
+					Descrição do evento.
+				</p>
+			</div>
+
+			<div class="card-body p-4">
+				<div class="row g-4">
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Período</span>
+						<strong
+							th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
+							01/01/2026 a 02/01/2026
+						</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Local</span>
+						<strong th:text="${evento.local}">Auditório</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Carga horária</span>
+						<strong th:text="|${evento.cargaHoraria} horas|">20 horas</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Vagas totais</span>
+						<strong th:text="${evento.vagas}">100</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Vagas restantes</span>
+						<strong class="text-success" th:text="${vagasRestantes}">100</strong>
+					</div>
+				</div>
+
+				<hr class="my-4">
+
+				<p class="mb-0 small text-secondary">
+					Organizado por
+					<strong class="text-dark" th:text="${evento.organizador.nome}">Organizador</strong>.
+				</p>
+			</div>
+		</article>
+
+		<section aria-labelledby="titulo-atividades">
+			<div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+				<div>
+					<h2 id="titulo-atividades" class="h3 fw-bold mb-1">Atividades</h2>
+					<p class="text-secondary mb-0">Programação do evento e vagas restantes por atividade.</p>
+				</div>
+				<div class="d-flex flex-wrap gap-2">
+					<span class="badge rounded-pill text-bg-light border"
+						th:text="|${#lists.size(atividades)} atividade(s)|">0 atividade(s)</span>
+					<span th:if="${vagasRestantes > 0}" class="badge rounded-pill text-bg-success"
+						th:text="|${vagasRestantes} vagas restantes no evento|">
+						100 vagas restantes no evento
+					</span>
+					<span th:unless="${vagasRestantes > 0}" class="badge rounded-pill text-bg-danger">
+						Vagas esgotadas
+					</span>
+				</div>
+			</div>
+
+			<div th:if="${#lists.isEmpty(atividades)}" class="alert alert-info" role="alert">
+				Este evento ainda não possui atividades cadastradas.
+			</div>
+
+			<div th:unless="${#lists.isEmpty(atividades)}" class="card border-0 shadow-sm overflow-hidden">
+				<div class="table-responsive">
+					<table class="table table-hover align-middle mb-0">
+						<caption class="visually-hidden">Atividades do evento, com horário, ministrante e vagas restantes</caption>
+						<thead class="table-light">
+							<tr>
+								<th scope="col">Atividade</th>
+								<th scope="col">Ministrante</th>
+								<th scope="col">Horário</th>
+								<th scope="col" class="text-end">Inscritos</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="atividade : ${atividades}">
+								<td>
+									<div class="d-flex flex-column gap-1">
+										<strong th:text="${atividade.titulo}">Título da atividade</strong>
+										<span class="badge text-bg-light border align-self-start"
+											th:text="${#strings.capitalize(#strings.toLowerCase(atividade.tipo.toString()))}">
+											Palestra
+										</span>
+									</div>
+								</td>
+								<td th:text="${atividade.ministrante}">Ministrante</td>
+								<td class="text-nowrap"
+									th:text="|${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')} - ${#temporals.format(atividade.fim, 'HH:mm')}|">
+									01/01/2026 10:00 - 12:00
+								</td>
+								<td class="text-end">
+									<span class="badge text-bg-light border"
+										th:text="|${atividade.inscritos} inscrito(s)|">
+										0 inscrito(s)
+									</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<div class="mt-4">
+			<a class="btn btn-outline-secondary" th:href="@{/eventos}">&larr; Voltar para os eventos</a>
+		</div>
+	</main>
+
+</body>
+</html>

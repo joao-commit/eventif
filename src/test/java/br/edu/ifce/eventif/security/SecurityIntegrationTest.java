@@ -160,16 +160,16 @@ class SecurityIntegrationTest {
 		mockMvc.perform(get("/"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Entrar")))
-				.andExpect(content().string(not(containsString("Administracao"))));
+				.andExpect(content().string(not(containsString("Administração"))));
 
 		mockMvc.perform(get("/").with(user("organizador").roles("ORGANIZADOR")))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Painel do organizador")))
-				.andExpect(content().string(not(containsString("Administracao"))));
+				.andExpect(content().string(not(containsString("Administração"))));
 
 		mockMvc.perform(get("/").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("Administracao")))
+				.andExpect(content().string(containsString("Administração")))
 				.andExpect(content().string(not(containsString("Painel do organizador"))));
 	}
 

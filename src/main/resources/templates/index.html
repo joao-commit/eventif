@@ -1,20 +1,139 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
 <head>
-	<meta charset="UTF-8">
-	<title>EventIF</title>
+	<title>Início - EventIF</title>
 </head>
 <body>
 
-	<div th:replace="~{fragments/menu :: menu}"></div>
-
 	<main>
-		<h1>EventIF</h1>
-		<p>Sistema de Gestao de Eventos Academicos do IFCE.</p>
+		<section class="eventif-hero p-4 p-md-5 mb-4 rounded-4">
+			<div class="row align-items-center g-4">
+				<div class="col-lg-8">
+					<span class="badge eventif-hero-badge mb-3">Eventos acadêmicos</span>
+					<h1 class="display-6 fw-bold mb-3">Descubra os próximos eventos do IFCE</h1>
+					<p class="lead mb-0">
+						Confira a programação, conheça as atividades e acompanhe as vagas
+						disponíveis em cada evento publicado.
+					</p>
+				</div>
+				<div class="col-lg-4 text-lg-end">
+					<a sec:authorize="isAnonymous()" class="btn btn-light btn-lg fw-semibold"
+						th:href="@{/cadastro}">Criar conta</a>
+					<a sec:authorize="isAuthenticated()" class="btn btn-light btn-lg fw-semibold"
+						th:href="@{/eventos}">Explorar eventos</a>
+				</div>
+			</div>
+		</section>
 
-		<p sec:authorize="isAnonymous()">Entre para se inscrever nas atividades ou cadastre-se.</p>
-		<p sec:authorize="isAuthenticated()">Bem-vindo, <span sec:authentication="name"></span>.</p>
+		<div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+			<div>
+				<h2 class="h3 fw-bold mb-1">Eventos publicados</h2>
+				<p class="text-secondary mb-0">Use o filtro para encontrar eventos por categoria.</p>
+			</div>
+			<span class="badge rounded-pill text-bg-light border"
+				th:text="|${paginaEventos.totalElements} evento(s) encontrado(s)|">
+				0 evento(s) encontrado(s)
+			</span>
+		</div>
+
+		<div class="card border-0 shadow-sm mb-4">
+			<div class="card-body">
+				<form method="get" th:action="@{/eventos}" class="row g-3 align-items-end">
+					<div class="col-12 col-md-6 col-lg-5">
+						<label for="categoria" class="form-label fw-semibold">Categoria</label>
+						<select id="categoria" name="categoria" class="form-select">
+							<option value="">Todas as categorias</option>
+							<option th:each="categoria : ${categorias}" th:value="${categoria.id}"
+								th:text="${categoria.nome}"
+								th:selected="${categoriaSelecionada != null and categoriaSelecionada == categoria.id}">
+								Categoria
+							</option>
+						</select>
+					</div>
+					<div class="col-12 col-md-auto d-flex gap-2">
+						<button type="submit" class="btn btn-primary">Filtrar</button>
+						<a class="btn btn-outline-secondary" th:href="@{/eventos}">Limpar</a>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div th:if="${paginaEventos.empty}" class="alert alert-info" role="alert">
+			Nenhum evento publicado foi encontrado para os filtros selecionados.
+		</div>
+
+		<div th:unless="${paginaEventos.empty}" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+			<div th:each="evento : ${paginaEventos.content}" class="col">
+				<article class="card h-100 eventif-card border-0 shadow-sm">
+					<div class="card-body d-flex flex-column p-4">
+						<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+							<span class="badge text-bg-light border"
+								th:text="${evento.categoria.nome}">Categoria</span>
+							<span class="badge text-bg-success">Publicado</span>
+						</div>
+
+						<h3 class="h5 card-title fw-bold">
+							<a class="stretched-link text-decoration-none text-reset"
+								th:href="@{/eventos/{id}(id=${evento.id})}"
+								th:text="${evento.titulo}">Título do evento</a>
+						</h3>
+
+						<p class="card-text text-secondary small flex-grow-1"
+							th:text="${#strings.abbreviate(evento.descricao, 150)}">
+							Descrição do evento.
+						</p>
+
+						<ul class="list-unstyled small text-secondary mb-4">
+							<li class="mb-1">
+								<span class="fw-semibold text-dark">Data:</span>
+								<span th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
+									01/01/2026 a 02/01/2026
+								</span>
+							</li>
+							<li class="mb-1">
+								<span class="fw-semibold text-dark">Local:</span>
+								<span th:text="${evento.local}">Auditório</span>
+							</li>
+							<li>
+								<span class="fw-semibold text-dark">Carga horária:</span>
+								<span th:text="|${evento.cargaHoraria} h|">20 h</span>
+							</li>
+						</ul>
+
+						<span class="btn btn-outline-primary w-100">Ver detalhes</span>
+					</div>
+				</article>
+			</div>
+		</div>
+
+		<nav th:if="${paginaEventos.totalPages > 1}" aria-label="Paginação de eventos"
+			class="mt-4">
+			<ul class="pagination justify-content-center">
+				<li class="page-item" th:classappend="${paginaEventos.first} ? 'disabled'">
+					<a class="page-link" th:unless="${paginaEventos.first}"
+						th:href="@{/eventos(page=${paginaEventos.number - 1}, categoria=${categoriaSelecionada})}"
+						aria-label="Página anterior">Anterior</a>
+					<span class="page-link" th:if="${paginaEventos.first}">Anterior</span>
+				</li>
+
+				<li class="page-item" th:each="numero : ${#numbers.sequence(0, paginaEventos.totalPages - 1)}"
+					th:classappend="${numero == paginaEventos.number} ? 'active'">
+					<a class="page-link" th:href="@{/eventos(page=${numero}, categoria=${categoriaSelecionada})}"
+						th:text="${numero + 1}" th:attr="aria-current=${numero == paginaEventos.number ? 'page' : null}">
+						1
+					</a>
+				</li>
+
+				<li class="page-item" th:classappend="${paginaEventos.last} ? 'disabled'">
+					<a class="page-link" th:unless="${paginaEventos.last}"
+						th:href="@{/eventos(page=${paginaEventos.number + 1}, categoria=${categoriaSelecionada})}"
+						aria-label="Próxima página">Próxima</a>
+					<span class="page-link" th:if="${paginaEventos.last}">Próxima</span>
+				</li>
+			</ul>
+		</nav>
 	</main>
 
 </body>

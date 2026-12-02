@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:fragment="layout(titulo, conteudo)">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:replace="${titulo}">EventIF</title>
+	<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/eventif.css}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+	<header th:fragment="cabecalho" class="eventif-header text-white">
+		<div class="container py-3 d-flex flex-column flex-md-row align-items-md-center
+				justify-content-between gap-2">
+			<a class="d-flex align-items-center gap-3 text-white text-decoration-none"
+				th:href="@{/}">
+				<span class="eventif-logo" aria-hidden="true">E</span>
+				<span>
+					<span class="fs-4 fw-bold d-block lh-1">EventIF</span>
+					<span class="small opacity-75">Gestão de Eventos Acadêmicos</span>
+				</span>
+			</a>
+
+			<div sec:authorize="isAuthenticated()" class="small text-md-end">
+				<span class="d-block">Olá, <strong sec:authentication="name">usuario</strong></span>
+				<span class="opacity-75">Você está autenticado no EventIF</span>
+			</div>
+			<div sec:authorize="isAnonymous()" class="small opacity-75">
+				Participe dos eventos acadêmicos do IFCE
+			</div>
+		</div>
+	</header>
+
+	<nav th:fragment="navbar" class="navbar navbar-expand navbar-light bg-white shadow-sm eventif-navbar">
+		<div class="container flex-wrap gap-2">
+			<div class="navbar-nav flex-row flex-wrap gap-1 me-auto">
+				<a class="nav-link" th:href="@{/}">Início</a>
+				<a class="nav-link" th:href="@{/eventos}">Eventos</a>
+			</div>
+
+			<div class="navbar-nav flex-row flex-wrap align-items-center gap-1">
+				<span sec:authorize="isAnonymous()" class="d-flex flex-row flex-wrap align-items-center gap-1">
+					<a class="nav-link" th:href="@{/login}">Entrar</a>
+					<a class="btn btn-sm btn-primary ms-1" th:href="@{/cadastro}">Criar conta</a>
+				</span>
+
+				<span sec:authorize="isAuthenticated()" class="d-flex flex-row flex-wrap align-items-center gap-2">
+					<a sec:authorize="hasRole('ORGANIZADOR')" class="nav-link"
+						th:href="@{/organizador}">Painel do organizador</a>
+					<a sec:authorize="hasRole('ADMIN')" class="nav-link"
+						th:href="@{/admin}">Administração</a>
+					<form th:action="@{/logout}" method="post" class="d-inline">
+						<button type="submit" class="btn btn-sm btn-outline-secondary">Sair</button>
+					</form>
+				</span>
+			</div>
+		</div>
+	</nav>
+
+	<main class="flex-grow-1">
+		<div class="container py-4">
+			<div th:replace="~{fragments/mensagens :: mensagens}"></div>
+			<div th:replace="${conteudo}"></div>
+		</div>
+	</main>
+
+	<footer th:fragment="rodape" class="eventif-footer text-white mt-auto">
+		<div class="container py-3 d-flex flex-column flex-md-row justify-content-between gap-2 small">
+			<span>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span>
+				EventIF — IFCE</span>
+			<span>Sistema de Gestão de Eventos Acadêmicos</span>
+		</div>
+	</footer>
+
+	<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

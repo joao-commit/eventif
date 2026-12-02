@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+	<div th:fragment="mensagens">
+		<div th:if="${mensagemSucesso}" class="alert alert-success alert-dismissible fade show"
+			role="alert">
+			<span th:text="${mensagemSucesso}">Operação realizada com sucesso.</span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+		</div>
+
+		<div th:if="${mensagemErro}" class="alert alert-danger alert-dismissible fade show"
+			role="alert">
+			<span th:text="${mensagemErro}">Não foi possível concluir a operação.</span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+		</div>
+
+		<div th:if="${param.error}" class="alert alert-danger" role="alert">
+			E-mail ou senha inválidos, ou conta inativa.
+		</div>
+
+		<div th:if="${param.logout}" class="alert alert-info" role="alert">
+			Você saiu do sistema.
+		</div>
+	</div>
+
+</body>
+</html>

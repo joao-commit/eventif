@@ -114,6 +114,23 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   partir de `.env.example`. O Spring Boot importa esse arquivo automaticamente.
 - **Testes:** usam H2 em memória (`src/test/resources/application.properties`), portanto
   não dependem de Docker nem do PostgreSQL.
+- **Bootstrap:** 5.3.3 via WebJar (`org.webjars:bootstrap`), servido localmente por
+  `/webjars/bootstrap/5.3.3/**`; não há dependência de CDN. O JavaScript do Bootstrap
+  é usado apenas em componentes visuais (ex.: fechar alertas), nunca para substituir
+  o processamento do servidor.
+- **Layout público:** `templates/fragments/layout.html` define o cabeçalho, a navbar,
+  o rodapé e o layout recebido pelas páginas; `fragments/mensagens.html` concentra
+  as mensagens de flash e os retornos de login/logout. As páginas públicas são
+  `index`, `eventos/detalhe`, `login` e `cadastro`.
+- **Listagem pública:** apenas eventos com status `PUBLICADO` são exibidos, em páginas
+  de 6 itens ordenadas por data de início, com filtro opcional por categoria via
+  formulário GET (sem JavaScript). As rotas são `/` e `/eventos`.
+- **Detalhes do evento:** a página mostra as atividades com o total de inscritos e o
+  saldo de vagas do evento. Como a capacidade é compartilhada por todas as atividades
+  (RN05), o saldo é calculado sobre as inscrições do evento, não por atividade.
+- **Cadastro público:** toda conta criada em `/cadastro` recebe automaticamente o
+  perfil `PARTICIPANTE`; a senha é armazenada como hash BCrypt. A duplicidade de
+  e-mail é exibida como erro do campo, e o sucesso é comunicado por flash attribute.
 
 ## MODELO DE DADOS
 

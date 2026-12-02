@@ -20,6 +20,7 @@ import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.repository.AtividadeRepository;
 import br.edu.ifce.eventif.repository.CategoriaRepository;
 import br.edu.ifce.eventif.repository.EventoRepository;
+import br.edu.ifce.eventif.repository.InscricaoRepository;
 import br.edu.ifce.eventif.repository.UsuarioRepository;
 
 @Service
@@ -35,12 +36,16 @@ public class EventoService {
 
 	private final AtividadeRepository atividadeRepository;
 
+	private final InscricaoRepository inscricaoRepository;
+
 	public EventoService(EventoRepository eventoRepository, CategoriaRepository categoriaRepository,
-			UsuarioRepository usuarioRepository, AtividadeRepository atividadeRepository) {
+			UsuarioRepository usuarioRepository, AtividadeRepository atividadeRepository,
+			InscricaoRepository inscricaoRepository) {
 		this.eventoRepository = eventoRepository;
 		this.categoriaRepository = categoriaRepository;
 		this.usuarioRepository = usuarioRepository;
 		this.atividadeRepository = atividadeRepository;
+		this.inscricaoRepository = inscricaoRepository;
 	}
 
 	/**
@@ -85,6 +90,29 @@ public class EventoService {
 	@Transactional(readOnly = true)
 	public Evento buscarPorId(Long eventoId) {
 		return buscarEntidade(eventoId);
+	}
+
+	/**
+	 * Busca um evento visivel na area publica. Eventos em rascunho ou encerrados
+	 * nao sao expostos, mesmo que o identificador seja conhecido.
+	 */
+	@Transactional(readOnly = true)
+	public Evento buscarPublicadoPorId(Long eventoId) {
+		Evento evento = buscarEntidade(eventoId);
+		if (evento.getStatus() != StatusEvento.PUBLICADO) {
+			throw new RecursoNaoEncontradoException("Evento nao encontrado ou ainda nao publicado.");
+		}
+		return evento;
+	}
+
+	/**
+	 * Saldo de vagas do evento. A capacidade e compartilhada por todas as
+	 * atividades (RN05), por isso a conta usa o total de inscricoes do evento.
+	 */
+	@Transactional(readOnly = true)
+	public long vagasRestantes(Evento evento) {
+		long ocupadas = inscricaoRepository.countByAtividadeEventoId(evento.getId());
+		return Math.max(0L, evento.getVagas() - ocupadas);
 	}
 
 	/** Listagem publica: apenas eventos publicados, opcionalmente por categoria. */
