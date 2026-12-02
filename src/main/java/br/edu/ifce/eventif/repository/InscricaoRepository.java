@@ -10,6 +10,14 @@ import br.edu.ifce.eventif.model.Inscricao;
 
 public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
+	/** Busca a inscricao com participante, atividade e evento carregados. */
+	@Override
+	@EntityGraph(attributePaths = { "usuario", "atividade", "atividade.evento" })
+	Optional<Inscricao> findById(Long id);
+
+	/** Verifica se a atividade possui inscricoes antes de permitir sua exclusao. */
+	boolean existsByAtividadeId(Long atividadeId);
+
 	/** Lista as inscricoes de uma atividade, ja trazendo o participante. */
 	@EntityGraph(attributePaths = { "usuario" })
 	List<Inscricao> findByAtividadeId(Long atividadeId);
