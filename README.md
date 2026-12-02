@@ -57,6 +57,20 @@ repositório.
 Os testes usam H2 em memória (`src/test/resources/application.properties`), então não
 dependem do PostgreSQL nem do Docker.
 
+## Modelo de dados
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `usuarios` | contas do sistema (email único, senha com hash) |
+| `perfis` | perfis de acesso (visitante, participante, organizador, administrador) |
+| `usuarios_perfis` | associação N:N entre usuários e perfis |
+| `categorias` | categorias dos eventos |
+| `eventos` | eventos acadêmicos, com categoria e organizador |
+| `atividades` | palestras, minicursos e oficinas de um evento |
+| `inscricoes` | inscrição de um usuário em uma atividade (única por par) |
+
+As entidades ficam em `br.edu.ifce.eventif.model` e os enums em `br.edu.ifce.eventif.enums`.
+
 ## Estrutura
 
 ```

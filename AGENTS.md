@@ -115,3 +115,17 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
 - **Testes:** usam H2 em memória (`src/test/resources/application.properties`), portanto
   não dependem de Docker nem do PostgreSQL.
 
+## MODELO DE DADOS
+
+- **Datas:** `Evento.dataInicio`/`dataFim` são `LocalDate` (o evento ocorre em datas);
+  `Atividade.inicio`/`fim` e `Inscricao.dataHora` são `LocalDateTime` (precisam de horário).
+- **Lados proprietários:** `Usuario` é dono de `usuarios_perfis`; `Evento` é dono de
+  `categoria_id` e `organizador_id`; `Atividade` é dono de `evento_id`; `Inscricao` é dona
+  de `usuario_id` e `atividade_id`. As coleções `@OneToMany` usam `mappedBy`.
+- **Carregamento:** associações `@ManyToOne` são `LAZY` e não há `cascade`/`orphanRemoval`;
+  remoções e carregamentos são responsabilidade da camada de serviço.
+- **Unicidade:** `usuarios.email`, `perfis.nome`, `categorias.nome` e a combinação
+  `inscricoes(usuario_id, atividade_id)`.
+- **equals/hashCode/toString:** baseados no `id` (hashCode constante por classe) e sem
+  navegar por associações, evitando recursão entre entidades.
+
