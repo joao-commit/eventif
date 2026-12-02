@@ -19,7 +19,10 @@ cp .env.example .env
 ```
 
 O `.env` não é versionado e é lido pelo Spring Boot **e** pelo `docker compose`.
-Variáveis disponíveis: `DB_NAME`, `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
+Variáveis disponíveis: `DB_NAME`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
+`EVENTIF_ADMIN_EMAIL`, `EVENTIF_ADMIN_PASSWORD`, `EVENTIF_ORGANIZADOR_EMAIL`,
+`EVENTIF_ORGANIZADOR_PASSWORD`, `EVENTIF_PARTICIPANTE_EMAIL` e
+`EVENTIF_PARTICIPANTE_PASSWORD`.
 Sem o `.env`, a aplicação usa os valores padrão de desenvolvimento declarados em
 `src/main/resources/application.properties`.
 
@@ -39,8 +42,25 @@ Sem o `.env`, a aplicação usa os valores padrão de desenvolvimento declarados
 
 3. Acesse <http://localhost:8080>.
 
-> O Spring Security protege todas as rotas por padrão. A senha do usuário `user`
-> é gerada no log de inicialização até que exista uma configuração de segurança própria.
+> O login fica em <http://localhost:8080/login>. As rotas públicas são `/`,
+> `/eventos/**`, `/cadastro` e `/login`; as demais exigem autenticação.
+
+## Acesso de demonstração
+
+Na primeira execução, `DataInitializer` cria os perfis `ADMIN`, `ORGANIZADOR` e
+`PARTICIPANTE`, três usuários, duas categorias e dois eventos com atividades. A
+rotina verifica cada registro antes de inserir, portanto reiniciar a aplicação
+não duplica os dados.
+
+| Perfil | Email padrão | Senha padrão |
+| --- | --- | --- |
+| ADMIN | `admin@eventif.local` | `admin1234` |
+| ORGANIZADOR | `organizador@eventif.local` | `organizador1234` |
+| PARTICIPANTE | `participante@eventif.local` | `participante1234` |
+
+As credenciais são apenas valores de desenvolvimento e podem ser trocadas pelas
+variáveis `EVENTIF_*_EMAIL` e `EVENTIF_*_PASSWORD` descritas acima. Nenhum segredo
+real é versionado.
 
 ## Banco de dados
 
@@ -62,7 +82,7 @@ dependem do PostgreSQL nem do Docker.
 | Tabela | Conteúdo |
 | --- | --- |
 | `usuarios` | contas do sistema (email único, senha com hash) |
-| `perfis` | perfis de acesso (visitante, participante, organizador, administrador) |
+| `perfis` | perfis de acesso dos usuários autenticados (`ADMIN`, `ORGANIZADOR` e `PARTICIPANTE`); visitante é o acesso anônimo |
 | `usuarios_perfis` | associação N:N entre usuários e perfis |
 | `categorias` | categorias dos eventos |
 | `eventos` | eventos acadêmicos, com categoria e organizador |

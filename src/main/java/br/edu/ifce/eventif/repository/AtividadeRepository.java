@@ -18,6 +18,9 @@ public interface AtividadeRepository extends JpaRepository<Atividade, Long> {
 	/** Verifica se o evento possui atividades antes de permitir sua exclusao. */
 	boolean existsByEventoId(Long eventoId);
 
+	/** Verifica se a atividade ja foi criada na carga inicial idempotente. */
+	boolean existsByEventoIdAndTitulo(Long eventoId, String titulo);
+
 	/**
 	 * Lista as atividades de um evento na ordem de inicio. Quem chama ja possui o
 	 * evento, por isso nao ha necessidade de carregar essa associacao aqui.

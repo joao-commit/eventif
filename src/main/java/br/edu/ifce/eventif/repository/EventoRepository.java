@@ -36,6 +36,9 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 	/** Verifica se a categoria possui eventos antes de permitir sua exclusao. */
 	boolean existsByCategoriaId(Long categoriaId);
 
+	/** Busca um evento pelo titulo e organizador; usado pela carga inicial idempotente. */
+	Optional<Evento> findByTituloAndOrganizadorId(String titulo, Long organizadorId);
+
 	/**
 	 * Consulta paginada por status. O EntityGraph carrega categoria e organizador
 	 * na mesma consulta, evitando N+1 e LazyInitializationException nas views.

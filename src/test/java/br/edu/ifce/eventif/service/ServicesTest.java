@@ -76,7 +76,7 @@ class ServicesTest {
 	@BeforeEach
 	void prepararDados() {
 		Perfil perfilParticipante = new Perfil();
-		perfilParticipante.setNome("PARTICIPANTE");
+		perfilParticipante.setNome("PARTICIPANTE_TESTE");
 		perfilRepository.save(perfilParticipante);
 
 		organizador = criarUsuario("Organizador", "organizador@ifce.edu.br");
@@ -84,7 +84,7 @@ class ServicesTest {
 		participante.setPerfis(new HashSet<>(Set.of(perfilParticipante)));
 		usuarioRepository.save(participante);
 
-		categoria = categoriaService.criar(categoriaForm("Tecnologia"));
+		categoria = categoriaService.criar(categoriaForm("Tecnologia Teste"));
 
 		evento = eventoService.criar(eventoForm("Semana de TI", HOJE.minusDays(2), HOJE.plusDays(2), 100),
 				organizador.getId());
