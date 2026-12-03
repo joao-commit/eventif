@@ -155,6 +155,16 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   `InscricaoService` atualiza o campo `presente` das inscrições da atividade em
   lote e recusa identificadores que não pertençam a ela, protegendo inscrições de
   eventos alheios.
+- **Área do participante:** `/minhas-inscricoes` e `/minhas-inscricoes/**` exigem
+  `ROLE_PARTICIPANTE`. O participante é obtido exclusivamente do e-mail da sessão;
+  nenhum `usuarioId` de formulário define o proprietário da inscrição. O
+  `InscricaoService` centraliza inscrição, cancelamento e consulta, aplicando RN03
+  (evento publicado), RN04 (sem duplicidade), RN05 (vagas do evento) e RN06
+  (cancelamento só antes do início). A listagem usa apenas as inscrições do
+  usuário autenticado e o cancelamento de inscrição alheia responde HTTP 403. A
+  página pública de detalhes do evento exibe o botão de inscrição somente para
+  participantes autenticados, e a tela Minhas Inscrições exibe evento, atividade,
+  data, horário e presença, oferecendo o cancelamento apenas quando permitido.
 
 ## MODELO DE DADOS
 

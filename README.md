@@ -79,6 +79,22 @@ As transições permitidas são `RASCUNHO -> PUBLICADO -> ENCERRADO`; eventos en
 não podem ser editados. Um organizador só acessa os próprios eventos: tentativas de
 abrir ou alterar o evento de outro proprietário recebem HTTP 403.
 
+## Área do participante
+
+As rotas `/minhas-inscricoes` e `/minhas-inscricoes/**` exigem `ROLE_PARTICIPANTE`:
+
+| Rota | Funcionalidade |
+| --- | --- |
+| `GET /minhas-inscricoes` | listar as próprias inscrições com evento, atividade, data, horário e presença |
+| `POST /minhas-inscricoes/atividades/{atividadeId}` | inscrever-se em uma atividade |
+| `POST /minhas-inscricoes/{inscricaoId}/cancelar` | cancelar uma inscrição própria antes do início da atividade |
+
+O participante é sempre obtido da sessão autenticada; campos `usuarioId` enviados
+pelo formulário são ignorados. A inscrição exige evento publicado, impede duplicidade
+e respeita o total de vagas do evento. O cancelamento só é permitido antes do início
+da atividade e nunca sobre inscrição de outra pessoa (HTTP 403). A página de detalhes
+do evento exibe o botão de inscrição apenas para participantes autenticados.
+
 ## Acesso de demonstração
 
 Na primeira execução, `DataInitializer` cria os perfis `ADMIN`, `ORGANIZADOR` e

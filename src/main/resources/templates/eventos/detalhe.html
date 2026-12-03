@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
 	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
 <head>
 	<title th:text="|${evento.titulo} - EventIF|">Detalhes do evento - EventIF</title>
@@ -95,6 +96,9 @@
 								<th scope="col">Ministrante</th>
 								<th scope="col">Horário</th>
 								<th scope="col" class="text-end">Inscritos</th>
+								<th scope="col" class="text-end" sec:authorize="hasRole('PARTICIPANTE')">
+									Inscrição
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -118,6 +122,21 @@
 										th:text="|${atividade.inscritos} inscrito(s)|">
 										0 inscrito(s)
 									</span>
+								</td>
+								<td class="text-end" sec:authorize="hasRole('PARTICIPANTE')">
+									<span th:if="${atividadesInscritas.contains(atividade.id)}"
+										class="badge text-bg-success">Já inscrito</span>
+									<form
+										th:if="${not atividadesInscritas.contains(atividade.id) and vagasRestantes > 0}"
+										th:action="@{/minhas-inscricoes/atividades/{id}(id=${atividade.id})}"
+										method="post" class="d-inline">
+										<button type="submit" class="btn btn-sm btn-primary">
+											Inscrever-se
+										</button>
+									</form>
+									<span
+										th:if="${not atividadesInscritas.contains(atividade.id) and vagasRestantes <= 0}"
+										class="badge text-bg-danger">Vagas esgotadas</span>
 								</td>
 							</tr>
 						</tbody>

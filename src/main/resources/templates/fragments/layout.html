@@ -38,6 +38,8 @@
 			<div class="navbar-nav flex-row flex-wrap gap-1 me-auto">
 				<a class="nav-link" th:href="@{/}">Início</a>
 				<a class="nav-link" th:href="@{/eventos}">Eventos</a>
+				<a sec:authorize="hasRole('PARTICIPANTE')" class="nav-link"
+					th:href="@{/minhas-inscricoes}">Minhas inscrições</a>
 			</div>
 
 			<div class="navbar-nav flex-row flex-wrap align-items-center gap-1">

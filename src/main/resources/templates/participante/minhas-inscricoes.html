@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title>Minhas Inscrições - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/eventos}">Eventos</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Minhas inscrições</li>
+			</ol>
+		</nav>
+
+		<div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+			<div>
+				<h1 class="h3 fw-bold mb-1">Minhas Inscrições</h1>
+				<p class="text-secondary mb-0">
+					Acompanhe as atividades em que você se inscreveu, o horário e a situação da presença.
+				</p>
+			</div>
+			<span class="badge rounded-pill text-bg-light border"
+				th:text="|${#lists.size(inscricoes)} inscrição(ões)|">0 inscrição(ões)</span>
+		</div>
+
+		<div th:if="${#lists.isEmpty(inscricoes)}" class="alert alert-info" role="alert">
+			Você ainda não possui inscrições. Acesse a página de um evento publicado e escolha uma atividade.
+		</div>
+
+		<div th:unless="${#lists.isEmpty(inscricoes)}" class="card border-0 shadow-sm overflow-hidden">
+			<div class="table-responsive">
+				<table class="table table-hover align-middle mb-0">
+					<caption class="visually-hidden">
+						Inscrições do participante, com evento, atividade, data, horário, presença e ações
+					</caption>
+					<thead class="table-light">
+						<tr>
+							<th scope="col">Evento</th>
+							<th scope="col">Atividade</th>
+							<th scope="col">Data</th>
+							<th scope="col">Horário</th>
+							<th scope="col">Presença</th>
+							<th scope="col" class="text-end">Ações</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="inscricao : ${inscricoes}">
+							<td>
+								<strong th:text="${inscricao.eventoTitulo}">Evento</strong>
+							</td>
+							<td>
+								<div class="d-flex flex-column gap-1">
+									<strong th:text="${inscricao.atividadeTitulo}">Atividade</strong>
+									<span class="badge text-bg-light border align-self-start"
+										th:text="${#strings.capitalize(#strings.toLowerCase(inscricao.atividadeTipo.toString()))}">
+										Palestra
+									</span>
+								</div>
+							</td>
+							<td class="text-nowrap"
+								th:text="${#temporals.format(inscricao.inicio, 'dd/MM/yyyy')}">
+								01/01/2026
+							</td>
+							<td class="text-nowrap"
+								th:text="|${#temporals.format(inscricao.inicio, 'HH:mm')} - ${#temporals.format(inscricao.fim, 'HH:mm')}|">
+								10:00 - 12:00
+							</td>
+							<td>
+								<span class="badge"
+									th:classappend="${inscricao.presente} ? 'text-bg-success' : 'text-bg-secondary'"
+									th:text="${inscricao.situacaoPresenca}">Ausente</span>
+							</td>
+							<td class="text-end">
+								<form th:if="${inscricao.podeCancelar}"
+									th:action="@{/minhas-inscricoes/{id}/cancelar(id=${inscricao.id})}"
+									method="post" class="d-inline">
+									<button type="submit" class="btn btn-sm btn-outline-danger">
+										Cancelar inscrição
+									</button>
+								</form>
+								<span th:unless="${inscricao.podeCancelar}" class="text-secondary small">
+									Cancelamento indisponível após o início
+								</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="mt-4 d-flex flex-wrap gap-2">
+			<a class="btn btn-primary" th:href="@{/eventos}">Explorar eventos</a>
+			<a class="btn btn-outline-secondary" th:href="@{/}">&larr; Voltar ao início</a>
+		</div>
+	</main>
+
+</body>
+</html>

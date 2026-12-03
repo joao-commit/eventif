@@ -1,15 +1,18 @@
 package br.edu.ifce.eventif.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifce.eventif.dto.CertificadoDTO;
+import br.edu.ifce.eventif.dto.MinhaInscricaoDTO;
 import br.edu.ifce.eventif.enums.StatusEvento;
 import br.edu.ifce.eventif.exception.AcessoNegadoException;
 import br.edu.ifce.eventif.exception.CancelamentoNaoPermitidoException;
@@ -171,6 +174,38 @@ public class InscricaoService {
 	@Transactional(readOnly = true)
 	public List<Inscricao> listarDoUsuario(Long usuarioId) {
 		return inscricaoRepository.findByUsuarioId(usuarioId);
+	}
+
+	/**
+	 * Monta a tela "Minhas Inscricoes" com evento, atividade, horario e
+	 * situacao da presenca. O {@code usuarioId} vem da sessao autenticada; a
+	 * consulta e sempre limitada a esse participante. O cancelamento so e
+	 * indicado como disponivel antes do inicio da atividade (RN06).
+	 */
+	@Transactional(readOnly = true)
+	public List<MinhaInscricaoDTO> listarMinhasInscricoes(Long usuarioId) {
+		LocalDateTime agora = LocalDateTime.now();
+		return inscricaoRepository.findByUsuarioId(usuarioId).stream()
+				.map(inscricao -> new MinhaInscricaoDTO(inscricao.getId(),
+						inscricao.getAtividade().getEvento().getId(),
+						inscricao.getAtividade().getEvento().getTitulo(),
+						inscricao.getAtividade().getId(), inscricao.getAtividade().getTitulo(),
+						inscricao.getAtividade().getTipo(), inscricao.getAtividade().getInicio(),
+						inscricao.getAtividade().getFim(), Boolean.TRUE.equals(inscricao.getPresente()),
+						agora.isBefore(inscricao.getAtividade().getInicio())))
+				.sorted(Comparator.comparing(MinhaInscricaoDTO::inicio))
+				.toList();
+	}
+
+	/**
+	 * Identificadores das atividades em que o participante autenticado ja esta
+	 * inscrito; usado apenas para exibir o estado correto do botao de inscricao.
+	 */
+	@Transactional(readOnly = true)
+	public Set<Long> listarAtividadeIdsDoUsuario(Long usuarioId) {
+		return inscricaoRepository.findByUsuarioId(usuarioId).stream()
+				.map(inscricao -> inscricao.getAtividade().getId())
+				.collect(Collectors.toSet());
 	}
 
 	@Transactional(readOnly = true)

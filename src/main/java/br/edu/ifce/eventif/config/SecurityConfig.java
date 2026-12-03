@@ -24,6 +24,8 @@ public class SecurityConfig {
 						.requestMatchers("/", "/eventos/**", "/cadastro", "/login", "/css/**", "/js/**",
 								"/images/**", "/webjars/**", "/error", "/favicon.ico")
 						.permitAll()
+						.requestMatchers("/minhas-inscricoes", "/minhas-inscricoes/**")
+						.hasRole("PARTICIPANTE")
 						.requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
 						.requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
