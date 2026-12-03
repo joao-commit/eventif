@@ -15,6 +15,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.ifce.eventif.config.DataInitializer;
+import br.edu.ifce.eventif.model.Perfil;
 import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.repository.AtividadeRepository;
 import br.edu.ifce.eventif.repository.CategoriaRepository;
@@ -205,6 +209,32 @@ class SecurityIntegrationTest {
 		assertThat(usuarioRepository.findByEmail(adminEmail)).isPresent();
 		assertThat(usuarioRepository.findByEmail(organizadorEmail)).isPresent();
 		assertThat(usuarioRepository.findByEmail(participanteEmail)).isPresent();
+		assertThat(perfilRepository.findByNome("ROLE_ADMIN")).isPresent();
+		assertThat(perfilRepository.findByNome("ROLE_ORGANIZADOR")).isPresent();
+		assertThat(perfilRepository.findByNome("ROLE_PARTICIPANTE")).isPresent();
+	}
+
+	@Test
+	void migraPerfisLegadosSemCriarDuplicatas() {
+		Perfil legado = new Perfil();
+		legado.setNome("PARTICIPANTE");
+		perfilRepository.saveAndFlush(legado);
+
+		Usuario usuario = new Usuario();
+		usuario.setNome("Usuario Legado");
+		usuario.setEmail("legado@eventif.local");
+		usuario.setSenha("$2a$10$hashdepreenchimento");
+		usuario.setAtivo(Boolean.TRUE);
+		usuario.setPerfis(new HashSet<>(Set.of(legado)));
+		usuarioRepository.saveAndFlush(usuario);
+
+		dataInitializer.run();
+
+		assertThat(perfilRepository.findByNome("PARTICIPANTE")).isEmpty();
+		assertThat(perfilRepository.findByNome("ROLE_PARTICIPANTE")).isPresent();
+
+		Usuario atualizado = usuarioRepository.findByEmail("legado@eventif.local").orElseThrow();
+		assertThat(atualizado.getPerfis()).extracting(Perfil::getNome).containsOnly("ROLE_PARTICIPANTE");
 	}
 
 	@TestConfiguration

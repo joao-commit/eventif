@@ -2,7 +2,6 @@ package br.edu.ifce.eventif.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -51,7 +50,7 @@ class RepositoriesTest {
 	@BeforeEach
 	void prepararDados() {
 		Perfil perfil = new Perfil();
-		perfil.setNome("PARTICIPANTE");
+		perfil.setNome("ROLE_PARTICIPANTE");
 		perfis.save(perfil);
 
 		Usuario organizador = new Usuario();
@@ -75,8 +74,8 @@ class RepositoriesTest {
 		evento.setTitulo("Semana de TI");
 		evento.setDescricao("Evento de tecnologia");
 		evento.setLocal("Auditorio");
-		evento.setDataInicio(LocalDate.now());
-		evento.setDataFim(LocalDate.now().plusDays(2));
+		evento.setDataInicio(LocalDateTime.now());
+		evento.setDataFim(LocalDateTime.now().plusDays(2));
 		evento.setCargaHoraria(20);
 		evento.setVagas(100);
 		evento.setStatus(StatusEvento.PUBLICADO);

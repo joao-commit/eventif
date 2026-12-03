@@ -47,7 +47,7 @@
 					</thead>
 					<tbody>
 						<tr th:each="usuario : ${usuarios}"
-							th:with="ehOrganizador=${#lists.contains(usuario.perfis.![nome], 'ORGANIZADOR')}">
+							th:with="ehOrganizador=${#lists.contains(usuario.perfis.![nome], 'ROLE_ORGANIZADOR')}">
 							<td class="fw-semibold" th:text="${usuario.nome}">Nome do usuário</td>
 							<td th:text="${usuario.email}">usuario@eventif.local</td>
 							<td>

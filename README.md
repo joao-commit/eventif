@@ -194,7 +194,10 @@ docker-compose.yml        aplicação + PostgreSQL + healthchecks + volume
 
 Entidades e tabelas principais: `usuarios`, `perfis`, `usuarios_perfis`, `categorias`,
 `eventos`, `atividades` e `inscricoes`. `Inscricao` é única por par
-(usuário, atividade).
+(usuário, atividade). As datas de início e fim do evento são persistidas como
+`LocalDateTime` (data e hora), e os nomes dos perfis incluem o prefixo `ROLE_`
+(`ROLE_ADMIN`, `ROLE_ORGANIZADOR`, `ROLE_PARTICIPANTE`). A carga inicial migra nomes
+legados sem criar perfis duplicados.
 
 ## 11. Funcionalidades implementadas
 
@@ -204,7 +207,7 @@ Entidades e tabelas principais: `usuarios`, `perfis`, `usuarios_perfis`, `catego
   categoria via formulário GET (sem JavaScript).
 - Página de detalhes do evento com descrição, local, período, vagas restantes e
   atividades (com total de inscritos e saldo de vagas compartilhado do evento).
-- Cadastro público de conta, que sempre cria um usuário com perfil `PARTICIPANTE`.
+- Cadastro público de conta, que sempre cria um usuário com perfil `ROLE_PARTICIPANTE`.
 - Login e logout; página dedicada de erro 403.
 
 ### Administrador (`ROLE_ADMIN`)
@@ -213,11 +216,11 @@ Entidades e tabelas principais: `usuarios`, `perfis`, `usuarios_perfis`, `catego
 | --- | --- |
 | `/admin` | painel com atalhos e totais |
 | `/admin/categorias` | listar, criar, editar e excluir categorias |
-| `/admin/usuarios` | listar usuários e conceder/retirar `ORGANIZADOR` |
+| `/admin/usuarios` | listar usuários e conceder/retirar `ROLE_ORGANIZADOR` |
 
 Categorias com eventos vinculados não podem ser excluídas. Nome, e-mail, senha e
-situação das contas são somente leitura; `ADMIN` não é removível e o `PARTICIPANTE`
-é mantido como perfil padrão.
+situação das contas são somente leitura; `ROLE_ADMIN` não é removível e o
+`ROLE_PARTICIPANTE` é mantido como perfil padrão.
 
 ### Organizador (`ROLE_ORGANIZADOR`)
 
@@ -273,7 +276,7 @@ atividades frequentadas.
 - **Volume nomeado** garantindo persistência do PostgreSQL entre reinícios.
 - **`.dockerignore`** impedindo que `.env`, `.git` e `target/` entrem na imagem.
 - **Página de erro 403** amigável e mensagens de flash padronizadas.
-- **Testes automatizados** em H2 (101 testes: unidade, repositórios, segurança e
+- **Testes automatizados** em H2 (104 testes: unidade, repositórios, segurança e
   integração web com MockMvc).
 
 ## 13. Funcionalidades pendentes
@@ -290,7 +293,11 @@ conhecidas do escopo entregue:
 
 ## 14. Vídeo explicativo
 
-Link do vídeo: https://docs.google.com/document/d/1_VegdSbpULjTDRZhLEeaiYLMt1cKTvI92_K10UvFtU0/edit?usp=sharing
+Link do vídeo: **a ser inserido após a gravação.**
+
+> Este campo está reservado para o link do vídeo de demonstração. Nenhum link
+> foi inventado; ele deve ser adicionado somente depois que o vídeo for gravado
+> e publicado.
 
 ---
 
@@ -301,14 +308,14 @@ Link do vídeo: https://docs.google.com/document/d/1_VegdSbpULjTDRZhLEeaiYLMt1cK
 ```
 
 Os testes usam H2 em memória (`src/test/resources/application.properties`), portanto
-não dependem de Docker nem do PostgreSQL. Resultado atual: **101 testes, 0 falhas**.
+não dependem de Docker nem do PostgreSQL. Resultado atual: **104 testes, 0 falhas**.
 
 ## Segurança
 
 - Nenhuma senha real, token ou `.env` é versionado; apenas `.env.example`.
 - Credenciais de demonstração existem somente para desenvolvimento.
-- Rotas protegidas por perfil (`ADMIN`, `ORGANIZADOR`, `PARTICIPANTE`) no
-  `SecurityConfig`.
+- Rotas protegidas por perfil (`ROLE_ADMIN`, `ROLE_ORGANIZADOR`,
+  `ROLE_PARTICIPANTE`) no `SecurityConfig`.
 - CSRF habilitado por padrão no Spring Security (formulários enviam `_csrf`).
 - Sessão invalidada no logout; cookie `JSESSIONID` removido.
 - Container da aplicação roda como usuário `eventif`, sem privilégios de root.

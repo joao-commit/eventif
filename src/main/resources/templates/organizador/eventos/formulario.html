@@ -84,19 +84,19 @@
 								</div>
 
 								<div class="col-12 col-md-6">
-									<label for="dataInicio" class="form-label fw-semibold">Data de início</label>
-									<input type="date" id="dataInicio" class="form-control"
-										th:field="*{dataInicio}" th:errorclass="is-invalid" required>
+									<label for="dataInicio" class="form-label fw-semibold">Data e hora de início</label>
+									<input type="datetime-local" id="dataInicio" class="form-control"
+										th:field="*{dataInicio}" th:errorclass="is-invalid" step="60" required>
 									<div class="invalid-feedback" th:if="${#fields.hasErrors('dataInicio')}"
-										th:errors="*{dataInicio}">Informe a data de início.</div>
+										th:errors="*{dataInicio}">Informe a data e hora de início.</div>
 								</div>
 
 								<div class="col-12 col-md-6">
-									<label for="dataFim" class="form-label fw-semibold">Data de fim</label>
-									<input type="date" id="dataFim" class="form-control"
-										th:field="*{dataFim}" th:errorclass="is-invalid" required>
+									<label for="dataFim" class="form-label fw-semibold">Data e hora de fim</label>
+									<input type="datetime-local" id="dataFim" class="form-control"
+										th:field="*{dataFim}" th:errorclass="is-invalid" step="60" required>
 									<div class="invalid-feedback" th:if="${#fields.hasErrors('dataFim')}"
-										th:errors="*{dataFim}">Informe a data de fim.</div>
+										th:errors="*{dataFim}">Informe a data e hora de fim.</div>
 								</div>
 
 								<div class="col-12 col-md-6">

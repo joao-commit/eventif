@@ -9,7 +9,7 @@ import br.edu.ifce.eventif.model.Perfil;
 
 public interface PerfilRepository extends JpaRepository<Perfil, Long> {
 
-	/** Busca o perfil pelo nome (ex.: ADMINISTRADOR, ORGANIZADOR). */
+	/** Busca o perfil pelo nome persistido (ex.: ROLE_ADMIN, ROLE_ORGANIZADOR). */
 	Optional<Perfil> findByNome(String nome);
 
 	/** Verifica se o perfil ja existe antes de cadastra-lo. */

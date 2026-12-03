@@ -1,7 +1,6 @@
 package br.edu.ifce.eventif.service;
 
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -23,7 +22,7 @@ import br.edu.ifce.eventif.repository.InscricaoRepository;
 @Service
 public class AtividadeService {
 
-	private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+	private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	private final AtividadeRepository atividadeRepository;
 
@@ -172,11 +171,11 @@ public class AtividadeService {
 			throw new PeriodoInvalidoException("O fim da atividade deve ser posterior ao inicio.");
 		}
 
-		LocalDateTime inicioEvento = evento.getDataInicio().atStartOfDay();
-		LocalDateTime fimEvento = evento.getDataFim().atTime(LocalTime.MAX);
+		LocalDateTime inicioEvento = evento.getDataInicio();
+		LocalDateTime fimEvento = evento.getDataFim();
 		if (inicio.isBefore(inicioEvento) || fim.isAfter(fimEvento)) {
 			throw new PeriodoInvalidoException("A atividade deve estar dentro do periodo do evento (de "
-					+ evento.getDataInicio().format(FORMATO_DATA) + " a " + evento.getDataFim().format(FORMATO_DATA)
+					+ inicioEvento.format(FORMATO_DATA_HORA) + " a " + fimEvento.format(FORMATO_DATA_HORA)
 					+ ").");
 		}
 	}

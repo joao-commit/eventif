@@ -15,7 +15,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -329,7 +328,7 @@ class ParticipanteInscricaoIntegrationTest {
 	}
 
 	private Usuario criarParticipante(String nome, String email) {
-		Perfil perfil = perfilRepository.findByNome("PARTICIPANTE").orElseThrow();
+		Perfil perfil = perfilRepository.findByNome("ROLE_PARTICIPANTE").orElseThrow();
 		Usuario usuario = new Usuario();
 		usuario.setNome(nome);
 		usuario.setEmail(email);
@@ -349,8 +348,8 @@ class ParticipanteInscricaoIntegrationTest {
 
 	private Evento criarEventoNoPeriodoAtual(String titulo, int vagas) {
 		EventoForm form = eventoForm(titulo, vagas);
-		form.setDataInicio(LocalDate.now().minusDays(1));
-		form.setDataFim(LocalDate.now().plusDays(1));
+		form.setDataInicio(LocalDateTime.now().minusDays(1).withHour(8).withMinute(0));
+		form.setDataFim(LocalDateTime.now().plusDays(1).withHour(22).withMinute(0));
 		Evento evento = eventoService.criar(form, organizadorDemo().getId());
 		return eventoService.alterarStatus(evento.getId(), StatusEvento.PUBLICADO);
 	}
@@ -372,8 +371,8 @@ class ParticipanteInscricaoIntegrationTest {
 		form.setTitulo(titulo);
 		form.setDescricao("Descricao do evento de teste.");
 		form.setLocal("Auditorio");
-		form.setDataInicio(LocalDate.now().plusDays(10));
-		form.setDataFim(LocalDate.now().plusDays(12));
+		form.setDataInicio(LocalDateTime.now().plusDays(10).withHour(8).withMinute(0));
+		form.setDataFim(LocalDateTime.now().plusDays(12).withHour(22).withMinute(0));
 		form.setCargaHoraria(10);
 		form.setVagas(vagas);
 		form.setCategoriaId(categoriaTecnologia().getId());
@@ -392,7 +391,7 @@ class ParticipanteInscricaoIntegrationTest {
 	}
 
 	private LocalDateTime inicioEvento(Evento evento) {
-		return evento.getDataInicio().atTime(10, 0);
+		return evento.getDataInicio().withHour(10).withMinute(0);
 	}
 
 }

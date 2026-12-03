@@ -1,6 +1,6 @@
 package br.edu.ifce.eventif.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -29,13 +29,13 @@ public class EventoForm {
 	@Size(max = 200, message = "O local deve ter no maximo 200 caracteres")
 	private String local;
 
-	@NotNull(message = "A data de inicio e obrigatoria")
-	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-	private LocalDate dataInicio;
+	@NotNull(message = "A data e hora de inicio sao obrigatorias")
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+	private LocalDateTime dataInicio;
 
-	@NotNull(message = "A data de fim e obrigatoria")
-	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-	private LocalDate dataFim;
+	@NotNull(message = "A data e hora de fim sao obrigatorias")
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+	private LocalDateTime dataFim;
 
 	@NotNull(message = "A carga horaria e obrigatoria")
 	@Positive(message = "A carga horaria deve ser maior que zero")
@@ -72,19 +72,19 @@ public class EventoForm {
 		this.local = local;
 	}
 
-	public LocalDate getDataInicio() {
+	public LocalDateTime getDataInicio() {
 		return dataInicio;
 	}
 
-	public void setDataInicio(LocalDate dataInicio) {
+	public void setDataInicio(LocalDateTime dataInicio) {
 		this.dataInicio = dataInicio;
 	}
 
-	public LocalDate getDataFim() {
+	public LocalDateTime getDataFim() {
 		return dataFim;
 	}
 
-	public void setDataFim(LocalDate dataFim) {
+	public void setDataFim(LocalDateTime dataFim) {
 		this.dataFim = dataFim;
 	}
 

@@ -1,7 +1,6 @@
 package br.edu.ifce.eventif.dto;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,16 +17,16 @@ public class CertificadoDTO {
 
 	private final String tituloEvento;
 
-	private final LocalDate dataInicio;
+	private final LocalDateTime dataInicio;
 
-	private final LocalDate dataFim;
+	private final LocalDateTime dataFim;
 
 	private final List<AtividadeCertificado> atividades;
 
 	private final long cargaHorariaMinutos;
 
-	public CertificadoDTO(String nomeParticipante, String tituloEvento, LocalDate dataInicio, LocalDate dataFim,
-			List<AtividadeCertificado> atividades) {
+	public CertificadoDTO(String nomeParticipante, String tituloEvento, LocalDateTime dataInicio,
+			LocalDateTime dataFim, List<AtividadeCertificado> atividades) {
 		this.nomeParticipante = nomeParticipante;
 		this.tituloEvento = tituloEvento;
 		this.dataInicio = dataInicio;
@@ -46,11 +45,11 @@ public class CertificadoDTO {
 		return tituloEvento;
 	}
 
-	public LocalDate getDataInicio() {
+	public LocalDateTime getDataInicio() {
 		return dataInicio;
 	}
 
-	public LocalDate getDataFim() {
+	public LocalDateTime getDataFim() {
 		return dataFim;
 	}
 

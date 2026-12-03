@@ -2,7 +2,9 @@ package br.edu.ifce.eventif.config;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,11 +89,13 @@ public class DataInitializer implements CommandLineRunner {
 	@Override
 	@Transactional
 	public void run(String... args) {
+		migrarPerfisLegados();
+
 		LocalDate hoje = LocalDate.now();
 
-		Perfil perfilAdmin = obterOuCriarPerfil("ADMIN");
-		Perfil perfilOrganizador = obterOuCriarPerfil("ORGANIZADOR");
-		Perfil perfilParticipante = obterOuCriarPerfil("PARTICIPANTE");
+		Perfil perfilAdmin = obterOuCriarPerfil("ROLE_ADMIN");
+		Perfil perfilOrganizador = obterOuCriarPerfil("ROLE_ORGANIZADOR");
+		Perfil perfilParticipante = obterOuCriarPerfil("ROLE_PARTICIPANTE");
 
 		obterOuCriarUsuario("Administrador", adminEmail, adminSenha, perfilAdmin);
 		Usuario organizador = obterOuCriarUsuario("Organizador", organizadorEmail, organizadorSenha,
@@ -103,22 +107,68 @@ public class DataInitializer implements CommandLineRunner {
 
 		Evento semana = obterOuCriarEvento("Semana de Tecnologia",
 				"Palestras e minicursos sobre desenvolvimento de software e carreira em tecnologia.",
-				"Auditorio Central", hoje.plusDays(10), hoje.plusDays(12), 20, 100, tecnologia, organizador,
-				StatusEvento.PUBLICADO);
+				"Auditorio Central", hoje.plusDays(10).atTime(8, 0), hoje.plusDays(12).atTime(22, 0), 20, 100,
+				tecnologia, organizador, StatusEvento.PUBLICADO);
 		criarAtividadeSeAusente("Palestra de abertura: Java no mercado", TipoAtividade.PALESTRA, "Ana Lima",
-				semana.getDataInicio().atTime(19, 0), semana.getDataInicio().atTime(20, 30), semana);
+				semana.getDataInicio().withHour(19).withMinute(0),
+				semana.getDataInicio().withHour(20).withMinute(30), semana);
 		criarAtividadeSeAusente("Minicurso de Spring Boot", TipoAtividade.MINICURSO, "Bruno Costa",
-				semana.getDataInicio().plusDays(1).atTime(14, 0),
-				semana.getDataInicio().plusDays(1).atTime(17, 0), semana);
+				semana.getDataInicio().plusDays(1).withHour(14).withMinute(0),
+				semana.getDataInicio().plusDays(1).withHour(17).withMinute(0), semana);
 
 		Evento encontro = obterOuCriarEvento("Encontro de Gestao e Inovacao",
 				"Oficinas sobre gestao, inovacao e planejamento de carreira.",
-				"Sala de Seminarios", hoje.plusDays(20), hoje.plusDays(21), 12, 60, gestao, organizador,
-				StatusEvento.PUBLICADO);
+				"Sala de Seminarios", hoje.plusDays(20).atTime(8, 0), hoje.plusDays(21).atTime(22, 0), 12, 60,
+				gestao, organizador, StatusEvento.PUBLICADO);
 		criarAtividadeSeAusente("Oficina de planejamento de carreira", TipoAtividade.OFICINA, "Maria Souza",
-				encontro.getDataInicio().atTime(9, 0), encontro.getDataInicio().atTime(12, 0), encontro);
+				encontro.getDataInicio().withHour(9).withMinute(0),
+				encontro.getDataInicio().withHour(12).withMinute(0), encontro);
 
 		log.info("Carga inicial do EventIF verificada com sucesso.");
+	}
+
+	/**
+	 * Migra bancos criados antes da adequacao ao PDF, quando os perfis eram
+	 * persistidos sem o prefixo {@code ROLE_}. Se o nome novo ainda nao existe,
+	 * o registro antigo e renomeado, preservando id e vinculos. Se o nome novo
+	 * ja existe, os usuarios do perfil antigo sao vinculados ao novo e o antigo
+	 * e removido, sem criar perfis duplicados.
+	 */
+	private void migrarPerfisLegados() {
+		migrarPerfil("PARTICIPANTE", "ROLE_PARTICIPANTE");
+		migrarPerfil("ORGANIZADOR", "ROLE_ORGANIZADOR");
+		migrarPerfil("ADMIN", "ROLE_ADMIN");
+	}
+
+	private void migrarPerfil(String nomeLegado, String nomeAtual) {
+		Optional<Perfil> legado = perfilRepository.findByNome(nomeLegado);
+		if (legado.isEmpty()) {
+			return;
+		}
+
+		Optional<Perfil> atual = perfilRepository.findByNome(nomeAtual);
+		Perfil perfilAntigo = legado.get();
+		if (atual.isEmpty()) {
+			perfilAntigo.setNome(nomeAtual);
+			perfilRepository.save(perfilAntigo);
+			log.info("Perfil '{}' renomeado para '{}'.", nomeLegado, nomeAtual);
+			return;
+		}
+
+		Perfil perfilNovo = atual.get();
+		List<Usuario> usuarios = usuarioRepository.findAll().stream()
+				.filter(usuario -> usuario.getPerfis().contains(perfilAntigo))
+				.toList();
+		for (Usuario usuario : usuarios) {
+			usuario.getPerfis().remove(perfilAntigo);
+			usuario.getPerfis().add(perfilNovo);
+			usuarioRepository.save(usuario);
+		}
+		usuarioRepository.flush();
+		perfilRepository.delete(perfilAntigo);
+		perfilRepository.flush();
+		log.info("Perfil legado '{}' migrado para '{}' em {} usuario(s).", nomeLegado, nomeAtual,
+				usuarios.size());
 	}
 
 	private Perfil obterOuCriarPerfil(String nome) {
@@ -156,8 +206,8 @@ public class DataInitializer implements CommandLineRunner {
 		});
 	}
 
-	private Evento obterOuCriarEvento(String titulo, String descricao, String local, LocalDate dataInicio,
-			LocalDate dataFim, int cargaHoraria, int vagas, Categoria categoria, Usuario organizador,
+	private Evento obterOuCriarEvento(String titulo, String descricao, String local, LocalDateTime dataInicio,
+			LocalDateTime dataFim, int cargaHoraria, int vagas, Categoria categoria, Usuario organizador,
 			StatusEvento status) {
 		return eventoRepository.findByTituloAndOrganizadorId(titulo, organizador.getId()).orElseGet(() -> {
 			Evento evento = new Evento();

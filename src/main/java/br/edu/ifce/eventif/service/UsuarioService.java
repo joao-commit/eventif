@@ -19,9 +19,9 @@ import br.edu.ifce.eventif.repository.UsuarioRepository;
 @Service
 public class UsuarioService {
 
-	private static final String PERFIL_PARTICIPANTE = "PARTICIPANTE";
+	private static final String PERFIL_PARTICIPANTE = "ROLE_PARTICIPANTE";
 
-	private static final String PERFIL_ORGANIZADOR = "ORGANIZADOR";
+	private static final String PERFIL_ORGANIZADOR = "ROLE_ORGANIZADOR";
 
 	private final UsuarioRepository usuarioRepository;
 

@@ -15,7 +15,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -215,7 +214,7 @@ class CertificadoIntegrationTest {
 	}
 
 	private Usuario criarParticipante(String nome, String email) {
-		Perfil perfil = perfilRepository.findByNome("PARTICIPANTE").orElseThrow();
+		Perfil perfil = perfilRepository.findByNome("ROLE_PARTICIPANTE").orElseThrow();
 		Usuario usuario = new Usuario();
 		usuario.setNome(nome);
 		usuario.setEmail(email);
@@ -239,8 +238,8 @@ class CertificadoIntegrationTest {
 		form.setTitulo(titulo);
 		form.setDescricao("Descricao do evento de teste.");
 		form.setLocal("Auditorio");
-		form.setDataInicio(LocalDate.now().plusDays(10));
-		form.setDataFim(LocalDate.now().plusDays(12));
+		form.setDataInicio(LocalDateTime.now().plusDays(10).withHour(8).withMinute(0));
+		form.setDataFim(LocalDateTime.now().plusDays(12).withHour(22).withMinute(0));
 		form.setCargaHoraria(20);
 		form.setVagas(vagas);
 		form.setCategoriaId(categoriaTecnologia().getId());
@@ -248,7 +247,7 @@ class CertificadoIntegrationTest {
 	}
 
 	private Atividade criarAtividade(Evento evento, String titulo, int horaInicio, int duracaoHoras) {
-		LocalDateTime inicio = evento.getDataInicio().atTime(horaInicio, 0);
+		LocalDateTime inicio = evento.getDataInicio().withHour(horaInicio).withMinute(0);
 		AtividadeForm form = new AtividadeForm();
 		form.setTitulo(titulo);
 		form.setTipo(TipoAtividade.PALESTRA);

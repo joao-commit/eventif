@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -104,7 +104,8 @@ class OrganizadorEventoIntegrationTest {
 				.andExpect(model().attribute("edicao", false))
 				.andExpect(model().attributeExists("eventoForm", "categorias"))
 				.andExpect(content().string(containsString("Novo evento")))
-				.andExpect(content().string(containsString("Tecnologia")));
+				.andExpect(content().string(containsString("Tecnologia")))
+				.andExpect(content().string(containsString("type=\"datetime-local\"")));
 	}
 
 	@Test
@@ -116,8 +117,8 @@ class OrganizadorEventoIntegrationTest {
 				.param("titulo", "Evento criado pelo formulario")
 				.param("descricao", "Descricao do novo evento.")
 				.param("local", "Auditorio Central")
-				.param("dataInicio", LocalDate.now().plusDays(5).toString())
-				.param("dataFim", LocalDate.now().plusDays(7).toString())
+				.param("dataInicio", LocalDateTime.now().plusDays(5).withHour(8).withMinute(0).toString())
+				.param("dataFim", LocalDateTime.now().plusDays(7).withHour(22).withMinute(0).toString())
 				.param("cargaHoraria", "20")
 				.param("vagas", "80")
 				.param("categoriaId", categoria.getId().toString())
@@ -160,8 +161,8 @@ class OrganizadorEventoIntegrationTest {
 				.param("titulo", "Evento com periodo invalido")
 				.param("descricao", "Descricao")
 				.param("local", "Auditorio")
-				.param("dataInicio", LocalDate.now().plusDays(10).toString())
-				.param("dataFim", LocalDate.now().plusDays(9).toString())
+				.param("dataInicio", LocalDateTime.now().plusDays(10).withHour(10).withMinute(0).toString())
+				.param("dataFim", LocalDateTime.now().plusDays(9).withHour(10).withMinute(0).toString())
 				.param("cargaHoraria", "10")
 				.param("vagas", "20")
 				.param("categoriaId", categoria.getId().toString()))
@@ -188,8 +189,8 @@ class OrganizadorEventoIntegrationTest {
 				.param("titulo", "Evento editado")
 				.param("descricao", "Descricao atualizada")
 				.param("local", "Novo local")
-				.param("dataInicio", LocalDate.now().plusDays(8).toString())
-				.param("dataFim", LocalDate.now().plusDays(9).toString())
+				.param("dataInicio", LocalDateTime.now().plusDays(8).withHour(8).withMinute(0).toString())
+				.param("dataFim", LocalDateTime.now().plusDays(9).withHour(22).withMinute(0).toString())
 				.param("cargaHoraria", "30")
 				.param("vagas", "50")
 				.param("categoriaId", categoriaTecnologia().getId().toString())
@@ -307,8 +308,8 @@ class OrganizadorEventoIntegrationTest {
 				.param("titulo", "Tentativa de alteracao")
 				.param("descricao", "Descricao")
 				.param("local", "Local")
-				.param("dataInicio", LocalDate.now().plusDays(1).toString())
-				.param("dataFim", LocalDate.now().plusDays(2).toString())
+				.param("dataInicio", LocalDateTime.now().plusDays(1).withHour(8).withMinute(0).toString())
+				.param("dataFim", LocalDateTime.now().plusDays(2).withHour(22).withMinute(0).toString())
 				.param("cargaHoraria", "10")
 				.param("vagas", "10")
 				.param("categoriaId", categoriaTecnologia().getId().toString()))
@@ -350,7 +351,7 @@ class OrganizadorEventoIntegrationTest {
 	}
 
 	private Usuario criarOrganizador(String nome, String email) {
-		Perfil perfil = perfilRepository.findByNome("ORGANIZADOR").orElseThrow();
+		Perfil perfil = perfilRepository.findByNome("ROLE_ORGANIZADOR").orElseThrow();
 		Usuario usuario = new Usuario();
 		usuario.setNome(nome);
 		usuario.setEmail(email);
@@ -365,8 +366,8 @@ class OrganizadorEventoIntegrationTest {
 		form.setTitulo(titulo);
 		form.setDescricao("Descricao do evento de teste.");
 		form.setLocal("Auditorio");
-		form.setDataInicio(LocalDate.now().plusDays(5));
-		form.setDataFim(LocalDate.now().plusDays(6));
+		form.setDataInicio(LocalDateTime.now().plusDays(5).withHour(8).withMinute(0));
+		form.setDataFim(LocalDateTime.now().plusDays(6).withHour(22).withMinute(0));
 		form.setCargaHoraria(10);
 		form.setVagas(50);
 		form.setCategoriaId(categoriaTecnologia().getId());

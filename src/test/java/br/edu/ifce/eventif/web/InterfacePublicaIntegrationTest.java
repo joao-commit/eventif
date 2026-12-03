@@ -179,7 +179,7 @@ class InterfacePublicaIntegrationTest {
 		assertThat(usuario.getAtivo()).isTrue();
 		assertThat(usuario.getSenha()).startsWith("$2");
 		assertThat(usuario.getPerfis()).extracting(perfil -> perfil.getNome())
-				.contains("PARTICIPANTE");
+				.contains("ROLE_PARTICIPANTE");
 
 		mockMvc.perform(formLogin("/login").user(email).password("senhaSegura1"))
 				.andExpect(authenticated().withUsername(email).withRoles("PARTICIPANTE"))
@@ -229,8 +229,8 @@ class InterfacePublicaIntegrationTest {
 		form.setTitulo(titulo);
 		form.setDescricao("Descricao do evento de teste.");
 		form.setLocal("Auditorio");
-		form.setDataInicio(inicio);
-		form.setDataFim(inicio.plusDays(1));
+		form.setDataInicio(inicio.atTime(8, 0));
+		form.setDataFim(inicio.plusDays(1).atTime(22, 0));
 		form.setCargaHoraria(10);
 		form.setVagas(50);
 		form.setCategoriaId(categoria.getId());

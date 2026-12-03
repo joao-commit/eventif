@@ -88,8 +88,8 @@
 						<ul class="list-unstyled small text-secondary mb-4">
 							<li class="mb-1">
 								<span class="fw-semibold text-dark">Data:</span>
-								<span th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
-									01/01/2026 a 02/01/2026
+								<span th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy HH:mm')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy HH:mm')}|">
+									01/01/2026 08:00 a 02/01/2026 22:00
 								</span>
 							</li>
 							<li class="mb-1">

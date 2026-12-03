@@ -1,6 +1,6 @@
 package br.edu.ifce.eventif.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,13 +46,13 @@ public class Evento {
 	@Column(name = "local", nullable = false, length = 200)
 	private String local;
 
-	@NotNull(message = "A data de inicio e obrigatoria")
+	@NotNull(message = "A data e hora de inicio sao obrigatorias")
 	@Column(name = "data_inicio", nullable = false)
-	private LocalDate dataInicio;
+	private LocalDateTime dataInicio;
 
-	@NotNull(message = "A data de fim e obrigatoria")
+	@NotNull(message = "A data e hora de fim sao obrigatorias")
 	@Column(name = "data_fim", nullable = false)
-	private LocalDate dataFim;
+	private LocalDateTime dataFim;
 
 	@NotNull(message = "A carga horaria e obrigatoria")
 	@Positive(message = "A carga horaria deve ser maior que zero")
@@ -121,19 +121,19 @@ public class Evento {
 		this.local = local;
 	}
 
-	public LocalDate getDataInicio() {
+	public LocalDateTime getDataInicio() {
 		return dataInicio;
 	}
 
-	public void setDataInicio(LocalDate dataInicio) {
+	public void setDataInicio(LocalDateTime dataInicio) {
 		this.dataInicio = dataInicio;
 	}
 
-	public LocalDate getDataFim() {
+	public LocalDateTime getDataFim() {
 		return dataFim;
 	}
 
-	public void setDataFim(LocalDate dataFim) {
+	public void setDataFim(LocalDateTime dataFim) {
 		this.dataFim = dataFim;
 	}
 

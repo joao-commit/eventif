@@ -16,8 +16,9 @@ import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.repository.UsuarioRepository;
 
 /**
- * Carrega o usuario pelo email e converte os perfis em authorities no formato
- * ROLE_NOME, usado pelas regras de autorizacao.
+ * Carrega o usuario pelo email e converte os perfis em authorities. Os nomes
+ * persistidos ja seguem o formato ROLE_NOME, portanto o prefixo nao e
+ * acrescentado novamente.
  */
 @Service
 public class UsuarioDetailsService implements UserDetailsService {
@@ -36,7 +37,7 @@ public class UsuarioDetailsService implements UserDetailsService {
 				.orElseThrow(() -> new UsernameNotFoundException("Usuario nao encontrado."));
 
 		List<GrantedAuthority> authorities = usuario.getPerfis().stream()
-				.map(perfil -> new SimpleGrantedAuthority("ROLE_" + perfil.getNome()))
+				.map(perfil -> new SimpleGrantedAuthority(perfil.getNome()))
 				.map(GrantedAuthority.class::cast)
 				.toList();
 

@@ -191,8 +191,13 @@ docker compose down -v     # parar e apagar o volume do banco
 
 ## MODELO DE DADOS
 
-- **Datas:** `Evento.dataInicio`/`dataFim` são `LocalDate` (o evento ocorre em datas);
-  `Atividade.inicio`/`fim` e `Inscricao.dataHora` são `LocalDateTime` (precisam de horário).
+- **Datas:** `Evento.dataInicio`/`dataFim`, `Atividade.inicio`/`fim` e
+  `Inscricao.dataHora` são `LocalDateTime`. O período do evento é validado com data e
+  horário, e a atividade deve estar inteiramente contida nele.
+- **Perfis:** os nomes persistidos são `ROLE_ADMIN`, `ROLE_ORGANIZADOR` e
+  `ROLE_PARTICIPANTE`. O `UsuarioDetailsService` usa o nome persistido como authority,
+  sem acrescentar outro prefixo `ROLE_`. A carga inicial migra nomes legados
+  (`ADMIN`, `ORGANIZADOR`, `PARTICIPANTE`) sem criar perfis duplicados.
 - **Lados proprietários:** `Usuario` é dono de `usuarios_perfis`; `Evento` é dono de
   `categoria_id` e `organizador_id`; `Atividade` é dono de `evento_id`; `Inscricao` é dona
   de `usuario_id` e `atividade_id`. As coleções `@OneToMany` usam `mappedBy`.

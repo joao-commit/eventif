@@ -76,7 +76,7 @@ class ServicesTest {
 	@BeforeEach
 	void prepararDados() {
 		Perfil perfilParticipante = new Perfil();
-		perfilParticipante.setNome("PARTICIPANTE_TESTE");
+		perfilParticipante.setNome("ROLE_PARTICIPANTE_TESTE");
 		perfilRepository.save(perfilParticipante);
 
 		organizador = criarUsuario("Organizador", "organizador@ifce.edu.br");
@@ -108,7 +108,7 @@ class ServicesTest {
 		assertThat(salvo.getEmail()).isEqualTo("novo@ifce.edu.br");
 		assertThat(salvo.getSenha()).isNotEqualTo("senhaSegura1");
 		assertThat(salvo.getSenha()).startsWith("$2");
-		assertThat(salvo.getPerfis()).extracting(Perfil::getNome).contains("PARTICIPANTE");
+		assertThat(salvo.getPerfis()).extracting(Perfil::getNome).contains("ROLE_PARTICIPANTE");
 		assertThat(usuarioService.buscarPorEmail("NOVO@ifce.edu.br").getId()).isEqualTo(salvo.getId());
 	}
 
@@ -117,6 +117,15 @@ class ServicesTest {
 	@Test
 	void rn02_impedeEventoComFimAntesDoInicio() {
 		EventoForm form = eventoForm("Evento invalido", HOJE, HOJE.minusDays(1), 10);
+
+		assertThatThrownBy(() -> eventoService.criar(form, organizador.getId()))
+				.isInstanceOf(PeriodoInvalidoException.class);
+	}
+
+	@Test
+	void rn02_impedeEventoComFimNoMesmoDiaEmHorarioAnterior() {
+		LocalDateTime inicio = HOJE.plusDays(3).atTime(18, 0);
+		EventoForm form = eventoForm("Evento invalido no mesmo dia", inicio, inicio.minusHours(1), 10);
 
 		assertThatThrownBy(() -> eventoService.criar(form, organizador.getId()))
 				.isInstanceOf(PeriodoInvalidoException.class);
@@ -134,6 +143,21 @@ class ServicesTest {
 	void rn02_impedeAtividadeForaDoPeriodoDoEvento() {
 		LocalDateTime inicio = HOJE.minusDays(5).atTime(10, 0);
 		AtividadeForm form = atividadeForm("Fora do evento", inicio, inicio.plusHours(2), evento.getId());
+
+		assertThatThrownBy(() -> atividadeService.criar(form)).isInstanceOf(PeriodoInvalidoException.class)
+				.hasMessageContaining("periodo do evento");
+	}
+
+	@Test
+	void rn02_impedeAtividadeAntesDoHorarioDeInicioDoEvento() {
+		LocalDateTime inicioEvento = HOJE.plusDays(3).atTime(14, 0);
+		Evento eventoComHorario = eventoService.criar(
+				eventoForm("Evento com horario", inicioEvento, inicioEvento.plusHours(4), 10),
+				organizador.getId());
+		LocalDateTime inicioAtividade = inicioEvento.minusHours(1);
+
+		AtividadeForm form = atividadeForm("Atividade cedo demais", inicioAtividade,
+				inicioAtividade.plusHours(1), eventoComHorario.getId());
 
 		assertThatThrownBy(() -> atividadeService.criar(form)).isInstanceOf(PeriodoInvalidoException.class)
 				.hasMessageContaining("periodo do evento");
@@ -297,6 +321,10 @@ class ServicesTest {
 	}
 
 	private EventoForm eventoForm(String titulo, LocalDate inicio, LocalDate fim, int vagas) {
+		return eventoForm(titulo, inicio.atStartOfDay(), fim.atTime(23, 59), vagas);
+	}
+
+	private EventoForm eventoForm(String titulo, LocalDateTime inicio, LocalDateTime fim, int vagas) {
 		EventoForm form = new EventoForm();
 		form.setTitulo(titulo);
 		form.setDescricao("Descricao do evento");

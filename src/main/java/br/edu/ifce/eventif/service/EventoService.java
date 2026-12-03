@@ -1,6 +1,6 @@
 package br.edu.ifce.eventif.service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -27,7 +27,7 @@ import br.edu.ifce.eventif.repository.UsuarioRepository;
 @Service
 public class EventoService {
 
-	private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+	private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	private final EventoRepository eventoRepository;
 
@@ -238,16 +238,19 @@ public class EventoService {
 	}
 
 	/**
-	 * RN02 (parte do evento): a data final deve ser igual ou posterior a data
-	 * inicial.
+	 * RN02 (parte do evento): a data e hora final deve ser igual ou posterior a
+	 * data e hora inicial.
 	 */
-	private void validarPeriodo(LocalDate dataInicio, LocalDate dataFim) {
+	private void validarPeriodo(LocalDateTime dataInicio, LocalDateTime dataFim) {
 		if (dataInicio == null || dataFim == null) {
-			throw new PeriodoInvalidoException("As datas de inicio e fim do evento sao obrigatorias.");
+			throw new PeriodoInvalidoException(
+					"As datas e horas de inicio e fim do evento sao obrigatorias.");
 		}
 		if (dataFim.isBefore(dataInicio)) {
-			throw new PeriodoInvalidoException("A data de fim do evento (" + dataFim.format(FORMATO_DATA)
-					+ ") deve ser igual ou posterior a data de inicio (" + dataInicio.format(FORMATO_DATA) + ").");
+			throw new PeriodoInvalidoException("A data e hora de fim do evento ("
+					+ dataFim.format(FORMATO_DATA_HORA)
+					+ ") deve ser igual ou posterior a data e hora de inicio ("
+					+ dataInicio.format(FORMATO_DATA_HORA) + ").");
 		}
 	}
 

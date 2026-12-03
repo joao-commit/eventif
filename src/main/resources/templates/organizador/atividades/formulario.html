@@ -38,8 +38,8 @@
 						<p class="text-secondary mb-4">
 							O evento <strong th:text="${evento.titulo}">Evento</strong> ocorre de
 							<span
-								th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
-								01/01/2026 a 02/01/2026
+								th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy HH:mm')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy HH:mm')}|">
+								01/01/2026 08:00 a 02/01/2026 22:00
 							</span>. O início e o fim da atividade precisam estar dentro desse período,
 							e o fim deve ser posterior ao início.
 						</p>

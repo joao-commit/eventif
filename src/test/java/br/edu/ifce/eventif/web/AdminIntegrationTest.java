@@ -231,9 +231,9 @@ class AdminIntegrationTest {
 				.andExpect(content().string(containsString(organizadorEmail)))
 				.andExpect(content().string(containsString(participanteEmail)))
 				.andExpect(content().string(containsString("Ativo")))
-				.andExpect(content().string(containsString("ADMIN")))
-				.andExpect(content().string(containsString("ORGANIZADOR")))
-				.andExpect(content().string(containsString("PARTICIPANTE")))
+				.andExpect(content().string(containsString("ROLE_ADMIN")))
+				.andExpect(content().string(containsString("ROLE_ORGANIZADOR")))
+				.andExpect(content().string(containsString("ROLE_PARTICIPANTE")))
 				.andExpect(content().string(containsString(
 						"/admin/usuarios/" + usuarioRepository.findByEmail(participanteEmail).orElseThrow().getId()
 								+ "/organizador")))
@@ -251,7 +251,7 @@ class AdminIntegrationTest {
 				.andExpect(flash().attribute("mensagemSucesso", containsString("ORGANIZADOR")));
 
 		Usuario comOrganizador = usuarioRepository.findByEmail(participanteEmail).orElseThrow();
-		assertThat(nomesDosPerfis(comOrganizador)).contains("PARTICIPANTE", "ORGANIZADOR");
+		assertThat(nomesDosPerfis(comOrganizador)).contains("ROLE_PARTICIPANTE", "ROLE_ORGANIZADOR");
 
 		// Repetir a concessao nao cria um segundo vinculo ManyToMany.
 		mockMvc.perform(post("/admin/usuarios/{id}/organizador", participante.getId())
@@ -261,7 +261,7 @@ class AdminIntegrationTest {
 				.andExpect(flash().attribute("mensagemErro", containsString("ja possui")));
 
 		Usuario aposRepeticao = usuarioRepository.findByEmail(participanteEmail).orElseThrow();
-		assertThat(nomesDosPerfis(aposRepeticao)).containsOnlyOnce("ORGANIZADOR");
+		assertThat(nomesDosPerfis(aposRepeticao)).containsOnlyOnce("ROLE_ORGANIZADOR");
 
 		mockMvc.perform(post("/admin/usuarios/{id}/organizador/remover", participante.getId())
 				.with(administrador()).with(csrf()))
@@ -270,12 +270,13 @@ class AdminIntegrationTest {
 				.andExpect(flash().attribute("mensagemSucesso", containsString("ORGANIZADOR")));
 
 		Usuario semOrganizador = usuarioRepository.findByEmail(participanteEmail).orElseThrow();
-		assertThat(nomesDosPerfis(semOrganizador)).contains("PARTICIPANTE").doesNotContain("ORGANIZADOR");
+		assertThat(nomesDosPerfis(semOrganizador)).contains("ROLE_PARTICIPANTE")
+				.doesNotContain("ROLE_ORGANIZADOR");
 	}
 
 	@Test
 	void retirarOrganizadorMantemParticipanteQuandoEraOPerfilUnico() {
-		Perfil organizador = perfilRepository.findByNome("ORGANIZADOR").orElseThrow();
+		Perfil organizador = perfilRepository.findByNome("ROLE_ORGANIZADOR").orElseThrow();
 		Usuario usuario = new Usuario();
 		usuario.setNome("Somente Organizador");
 		usuario.setEmail("somente.organizador@eventif.local");
@@ -287,7 +288,7 @@ class AdminIntegrationTest {
 		usuarioService.removerOrganizador(usuario.getId());
 
 		Usuario atualizado = usuarioRepository.findById(usuario.getId()).orElseThrow();
-		assertThat(nomesDosPerfis(atualizado)).containsExactly("PARTICIPANTE");
+		assertThat(nomesDosPerfis(atualizado)).containsExactly("ROLE_PARTICIPANTE");
 	}
 
 	@Test
@@ -298,7 +299,7 @@ class AdminIntegrationTest {
 		usuarioService.removerOrganizador(admin.getId());
 
 		Usuario atualizado = usuarioRepository.findByEmail(adminEmail).orElseThrow();
-		assertThat(nomesDosPerfis(atualizado)).contains("ADMIN").doesNotContain("ORGANIZADOR");
+		assertThat(nomesDosPerfis(atualizado)).contains("ROLE_ADMIN").doesNotContain("ROLE_ORGANIZADOR");
 	}
 
 	@Test
@@ -310,7 +311,7 @@ class AdminIntegrationTest {
 				.hasMessageContaining("nao possui");
 
 		Usuario atualizado = usuarioRepository.findByEmail(participanteEmail).orElseThrow();
-		assertThat(nomesDosPerfis(atualizado)).contains("PARTICIPANTE");
+		assertThat(nomesDosPerfis(atualizado)).contains("ROLE_PARTICIPANTE");
 	}
 
 	@Test
