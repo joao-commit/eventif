@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="|Inscritos em ${atividade.titulo} - EventIF|">Inscritos - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/organizador/eventos}">Meus eventos</a></li>
+				<li class="breadcrumb-item">
+					<a th:href="@{/organizador/eventos/{id}(id=${evento.id})}"
+						th:text="${evento.titulo}">Evento</a>
+				</li>
+				<li class="breadcrumb-item">
+					<a th:href="@{/organizador/eventos/{eventoId}/atividades(eventoId=${evento.id})}">
+						Atividades
+					</a>
+				</li>
+				<li class="breadcrumb-item active" aria-current="page">Inscritos</li>
+			</ol>
+		</nav>
+
+		<div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+			<div>
+				<h1 class="h3 fw-bold mb-1">Inscritos e presença</h1>
+				<p class="text-secondary mb-0">
+					<strong th:text="${atividade.titulo}">Atividade</strong> ·
+					<span
+						th:text="|${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')} - ${#temporals.format(atividade.fim, 'dd/MM/yyyy HH:mm')}|">
+						01/01/2026 10:00 - 01/01/2026 12:00
+					</span>
+				</p>
+			</div>
+			<a class="btn btn-outline-secondary"
+				th:href="@{/organizador/eventos/{eventoId}/atividades(eventoId=${evento.id})}">
+				Voltar para as atividades
+			</a>
+		</div>
+
+		<div class="alert alert-info" role="alert">
+			Marque os participantes presentes e clique em <strong>Salvar presenças</strong>.
+			O registro atualiza a inscrição correspondente e é usado na emissão do certificado.
+		</div>
+
+		<div th:if="${#lists.isEmpty(inscricoes)}" class="alert alert-warning" role="alert">
+			Esta atividade ainda não possui inscritos.
+		</div>
+
+		<form th:unless="${#lists.isEmpty(inscricoes)}"
+			th:action="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/presencas(eventoId=${evento.id}, atividadeId=${atividade.id})}"
+			method="post">
+			<div class="card border-0 shadow-sm overflow-hidden">
+				<div class="table-responsive">
+					<table class="table table-hover align-middle mb-0">
+						<caption class="visually-hidden">Inscritos na atividade com nome, e-mail e presença</caption>
+						<thead class="table-light">
+							<tr>
+								<th scope="col">Nome</th>
+								<th scope="col">E-mail</th>
+								<th scope="col" class="text-center">Presente</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="inscricao : ${inscricoes}">
+								<td class="fw-semibold" th:text="${inscricao.usuario.nome}">Nome</td>
+								<td th:text="${inscricao.usuario.email}">email@exemplo.com</td>
+								<td class="text-center">
+									<div class="form-check d-inline-flex align-items-center gap-2">
+										<input class="form-check-input" type="checkbox" name="presentes"
+											th:id="|presente-${inscricao.id}|"
+											th:value="${inscricao.id}"
+											th:checked="${inscricao.presente}">
+										<label class="form-check-label"
+											th:for="|presente-${inscricao.id}|">
+											Presente
+										</label>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+					<span class="badge rounded-pill text-bg-light border"
+						th:text="|${#lists.size(inscricoes)} inscrito(s)|">0 inscrito(s)</span>
+					<button type="submit" class="btn btn-primary fw-semibold">Salvar presenças</button>
+				</div>
+			</div>
+		</form>
+	</main>
+
+</body>
+</html>

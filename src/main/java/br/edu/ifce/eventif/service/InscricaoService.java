@@ -1,7 +1,9 @@
 package br.edu.ifce.eventif.service;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -127,6 +129,45 @@ public class InscricaoService {
 		return inscricaoRepository.save(inscricao);
 	}
 
+	/**
+	 * Lista os inscritos de uma atividade para o organizador proprietario do
+	 * evento. Atividades de eventos de terceiros sao recusadas com HTTP 403.
+	 */
+	@Transactional(readOnly = true)
+	public List<Inscricao> listarDaAtividade(Long atividadeId, Long organizadorId) {
+		buscarAtividadeDoOrganizador(atividadeId, organizadorId);
+		return inscricaoRepository.findByAtividadeId(atividadeId);
+	}
+
+	/**
+	 * Atualiza a presenca de todos os inscritos da atividade de uma so vez. A
+	 * lista recebida contem os identificadores das inscricoes marcadas; qualquer
+	 * identificador que nao pertenca a esta atividade e recusado, impedindo que
+	 * um organizador altere inscricoes de eventos alheios.
+	 */
+	@Transactional
+	public int registrarPresencas(Long atividadeId, Long organizadorId, List<Long> inscricoesPresentes) {
+		buscarAtividadeDoOrganizador(atividadeId, organizadorId);
+
+		List<Inscricao> inscricoes = inscricaoRepository.findByAtividadeId(atividadeId);
+		Set<Long> presentes = inscricoesPresentes == null ? Set.of() : new HashSet<>(inscricoesPresentes);
+		Set<Long> idsDaAtividade = new HashSet<>();
+		for (Inscricao inscricao : inscricoes) {
+			idsDaAtividade.add(inscricao.getId());
+		}
+
+		if (!idsDaAtividade.containsAll(presentes)) {
+			throw new AcessoNegadoException(
+					"Foram informadas inscricoes que nao pertencem a esta atividade.");
+		}
+
+		for (Inscricao inscricao : inscricoes) {
+			inscricao.setPresente(presentes.contains(inscricao.getId()));
+		}
+		inscricaoRepository.saveAll(inscricoes);
+		return inscricoes.size();
+	}
+
 	@Transactional(readOnly = true)
 	public List<Inscricao> listarDoUsuario(Long usuarioId) {
 		return inscricaoRepository.findByUsuarioId(usuarioId);
@@ -167,6 +208,17 @@ public class InscricaoService {
 
 		return new CertificadoDTO(usuario.getNome(), evento.getTitulo(), evento.getCargaHoraria(),
 				evento.getDataInicio(), evento.getDataFim(), atividadesComPresenca);
+	}
+
+	private Atividade buscarAtividadeDoOrganizador(Long atividadeId, Long organizadorId) {
+		Atividade atividade = atividadeRepository.findById(atividadeId)
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Atividade nao encontrada."));
+		if (organizadorId == null
+				|| !organizadorId.equals(atividade.getEvento().getOrganizador().getId())) {
+			throw new AcessoNegadoException(
+					"Voce nao tem permissao para gerenciar as inscricoes desta atividade.");
+		}
+		return atividade;
 	}
 
 	private Inscricao buscarEntidade(Long inscricaoId) {

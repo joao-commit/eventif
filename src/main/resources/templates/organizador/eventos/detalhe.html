@@ -87,6 +87,11 @@
 				&larr; Voltar para meus eventos
 			</a>
 
+			<a class="btn btn-success"
+				th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}">
+				Gerenciar atividades
+			</a>
+
 			<a th:if="${evento.status.toString() != 'ENCERRADO'}"
 				class="btn btn-outline-primary"
 				th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">Editar</a>

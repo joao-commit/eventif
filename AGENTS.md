@@ -145,6 +145,16 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   `RASCUNHO -> PUBLICADO -> ENCERRADO`. A propriedade do evento é verificada em toda
   operação, inclusive ao detalhar e editar; tentativas sobre evento de outro
   organizador lançam `AcessoNegadoException`, respondida como HTTP 403.
+- **Atividades e presença:** `/organizador/eventos/{eventoId}/atividades` e
+  `/organizador/eventos/{eventoId}/atividades/**` exigem `ROLE_ORGANIZADOR` e
+  verificam a propriedade do evento em toda operação, inclusive na listagem de
+  inscritos e no registro de presença. O evento da URL é a fonte da verdade, então
+  um `eventoId` forjado no formulário não vincula a atividade a outro evento. A
+  `AtividadeService` aplica a RN02 (fim posterior ao início e horários dentro do
+  período do evento) e só permite excluir atividade sem inscrições. O
+  `InscricaoService` atualiza o campo `presente` das inscrições da atividade em
+  lote e recusa identificadores que não pertençam a ela, protegendo inscrições de
+  eventos alheios.
 
 ## MODELO DE DADOS
 

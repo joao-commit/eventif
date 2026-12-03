@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="|Atividades de ${evento.titulo} - EventIF|">Atividades - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/organizador/eventos}">Meus eventos</a></li>
+				<li class="breadcrumb-item">
+					<a th:href="@{/organizador/eventos/{id}(id=${evento.id})}"
+						th:text="${evento.titulo}">Evento</a>
+				</li>
+				<li class="breadcrumb-item active" aria-current="page">Atividades</li>
+			</ol>
+		</nav>
+
+		<div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+			<div>
+				<h1 class="h3 fw-bold mb-1">Atividades do evento</h1>
+				<p class="text-secondary mb-0">
+					<span th:text="${evento.titulo}">Evento</span> ·
+					<span
+						th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
+						01/01/2026 a 02/01/2026
+					</span>
+				</p>
+			</div>
+			<a class="btn btn-primary"
+				th:href="@{/organizador/eventos/{eventoId}/atividades/nova(eventoId=${evento.id})}">
+				Nova atividade
+			</a>
+		</div>
+
+		<div class="d-flex flex-wrap gap-2 mb-3">
+			<span class="badge rounded-pill text-bg-light border"
+				th:text="|${#lists.size(atividades)} atividade(s)|">0 atividade(s)</span>
+			<a class="btn btn-sm btn-outline-secondary"
+				th:href="@{/organizador/eventos/{id}(id=${evento.id})}">
+				Voltar para o evento
+			</a>
+		</div>
+
+		<div th:if="${#lists.isEmpty(atividades)}" class="alert alert-info" role="alert">
+			Este evento ainda não possui atividades. Use o botão <strong>Nova atividade</strong>
+			para cadastrar a programação.
+		</div>
+
+		<div th:unless="${#lists.isEmpty(atividades)}" class="card border-0 shadow-sm overflow-hidden">
+			<div class="table-responsive">
+				<table class="table table-hover align-middle mb-0">
+					<caption class="visually-hidden">Atividades do evento e ações de gerenciamento</caption>
+					<thead class="table-light">
+						<tr>
+							<th scope="col">Atividade</th>
+							<th scope="col">Ministrante</th>
+							<th scope="col">Horário</th>
+							<th scope="col" class="text-end">Ações</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="atividade : ${atividades}">
+							<td>
+								<div class="d-flex flex-column gap-1">
+									<strong th:text="${atividade.titulo}">Título da atividade</strong>
+									<span class="badge text-bg-light border align-self-start"
+										th:text="${#strings.capitalize(#strings.toLowerCase(atividade.tipo.toString()))}">
+										Palestra
+									</span>
+								</div>
+							</td>
+							<td th:text="${atividade.ministrante}">Ministrante</td>
+							<td class="text-nowrap"
+								th:text="|${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')} - ${#temporals.format(atividade.fim, 'dd/MM/yyyy HH:mm')}|">
+								01/01/2026 10:00 - 01/01/2026 12:00
+							</td>
+							<td class="text-end">
+								<div class="d-flex flex-wrap justify-content-end gap-2">
+									<a class="btn btn-sm btn-outline-success"
+										th:href="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/inscritos(eventoId=${evento.id}, atividadeId=${atividade.id})}">
+										Inscritos e presença
+									</a>
+
+									<a class="btn btn-sm btn-outline-primary"
+										th:href="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/editar(eventoId=${evento.id}, atividadeId=${atividade.id})}">
+										Editar
+									</a>
+
+									<form
+										th:action="@{/organizador/eventos/{eventoId}/atividades/{atividadeId}/excluir(eventoId=${evento.id}, atividadeId=${atividade.id})}"
+										method="post" class="d-inline"
+										onsubmit="return confirm('Excluir esta atividade? Atividades com inscrições não podem ser excluídas.');">
+										<button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+									</form>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+</body>
+</html>

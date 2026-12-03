@@ -2,6 +2,8 @@ package br.edu.ifce.eventif.dto;
 
 import java.time.LocalDateTime;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import br.edu.ifce.eventif.enums.TipoAtividade;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,9 +26,11 @@ public class AtividadeForm {
 	private String ministrante;
 
 	@NotNull(message = "O inicio e obrigatorio")
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
 	private LocalDateTime inicio;
 
 	@NotNull(message = "O fim e obrigatorio")
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
 	private LocalDateTime fim;
 
 	@NotNull(message = "O evento e obrigatorio")

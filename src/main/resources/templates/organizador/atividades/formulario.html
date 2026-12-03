@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="${edicao} ? 'Editar atividade - EventIF' : 'Nova atividade - EventIF'">
+		Atividade - EventIF
+	</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/organizador/eventos}">Meus eventos</a></li>
+				<li class="breadcrumb-item">
+					<a th:href="@{/organizador/eventos/{id}(id=${evento.id})}"
+						th:text="${evento.titulo}">Evento</a>
+				</li>
+				<li class="breadcrumb-item">
+					<a th:href="@{/organizador/eventos/{eventoId}/atividades(eventoId=${evento.id})}">
+						Atividades
+					</a>
+				</li>
+				<li class="breadcrumb-item active" aria-current="page"
+					th:text="${edicao} ? 'Editar' : 'Nova'">Nova</li>
+			</ol>
+		</nav>
+
+		<div class="row justify-content-center">
+			<div class="col-12 col-lg-9">
+				<div class="card border-0 shadow-sm">
+					<div class="card-body p-4 p-md-5">
+						<h1 class="h3 fw-bold mb-2"
+							th:text="${edicao} ? 'Editar atividade' : 'Nova atividade'">
+							Nova atividade
+						</h1>
+						<p class="text-secondary mb-4">
+							O evento <strong th:text="${evento.titulo}">Evento</strong> ocorre de
+							<span
+								th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
+								01/01/2026 a 02/01/2026
+							</span>. O início e o fim da atividade precisam estar dentro desse período,
+							e o fim deve ser posterior ao início.
+						</p>
+
+						<form
+							th:action="${edicao} ? @{/organizador/eventos/{eventoId}/atividades/{atividadeId}(eventoId=${evento.id}, atividadeId=${atividadeId})} : @{/organizador/eventos/{eventoId}/atividades(eventoId=${evento.id})}"
+							th:object="${atividadeForm}" method="post" novalidate>
+							<input type="hidden" th:field="*{eventoId}">
+
+							<div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger" role="alert">
+								<p class="mb-0" th:each="erro : ${#fields.globalErrors()}"
+									th:text="${erro}">Não foi possível salvar a atividade.</p>
+							</div>
+
+							<div class="row g-3">
+								<div class="col-12">
+									<label for="titulo" class="form-label fw-semibold">Título</label>
+									<input type="text" id="titulo" class="form-control" th:field="*{titulo}"
+										th:errorclass="is-invalid" maxlength="150"
+										placeholder="Ex.: Palestra de abertura" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('titulo')}"
+										th:errors="*{titulo}">Informe o título da atividade.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="tipo" class="form-label fw-semibold">Tipo</label>
+									<select id="tipo" class="form-select" th:field="*{tipo}"
+										th:errorclass="is-invalid" required>
+										<option value="">Selecione o tipo</option>
+										<option th:each="tipoAtividade : ${tipos}"
+											th:value="${tipoAtividade}"
+											th:text="${#strings.capitalize(#strings.toLowerCase(tipoAtividade.toString()))}">
+											Palestra
+										</option>
+									</select>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('tipo')}"
+										th:errors="*{tipo}">Selecione o tipo da atividade.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="ministrante" class="form-label fw-semibold">Ministrante</label>
+									<input type="text" id="ministrante" class="form-control"
+										th:field="*{ministrante}" th:errorclass="is-invalid" maxlength="150"
+										placeholder="Ex.: Ana Lima" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('ministrante')}"
+										th:errors="*{ministrante}">Informe o nome do ministrante.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="inicio" class="form-label fw-semibold">Início</label>
+									<input type="datetime-local" id="inicio" class="form-control"
+										th:field="*{inicio}" th:errorclass="is-invalid" step="60" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('inicio')}"
+										th:errors="*{inicio}">Informe o início da atividade.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="fim" class="form-label fw-semibold">Fim</label>
+									<input type="datetime-local" id="fim" class="form-control"
+										th:field="*{fim}" th:errorclass="is-invalid" step="60" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('fim')}"
+										th:errors="*{fim}">Informe o fim da atividade.</div>
+								</div>
+							</div>
+
+							<div class="d-flex flex-wrap gap-2 mt-4">
+								<button type="submit" class="btn btn-primary fw-semibold"
+									th:text="${edicao} ? 'Salvar alterações' : 'Criar atividade'">
+									Criar atividade
+								</button>
+								<a class="btn btn-outline-secondary"
+									th:href="@{/organizador/eventos/{eventoId}/atividades(eventoId=${evento.id})}">
+									Cancelar
+								</a>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+</body>
+</html>
