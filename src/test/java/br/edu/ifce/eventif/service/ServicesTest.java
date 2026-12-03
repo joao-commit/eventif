@@ -249,7 +249,38 @@ class ServicesTest {
 
 		assertThat(certificado.getNomeParticipante()).isEqualTo("Participante");
 		assertThat(certificado.getTituloEvento()).isEqualTo("Semana de TI");
-		assertThat(certificado.getAtividadesComPresenca()).containsExactly("Java");
+		assertThat(certificado.getAtividades())
+				.extracting(CertificadoDTO.AtividadeCertificado::getTitulo)
+				.containsExactly("Java");
+		// O evento declara 20 horas, mas o certificado usa a duracao real da
+		// atividade frequentada (10:00 as 12:00).
+		assertThat(certificado.getCargaHorariaMinutos()).isEqualTo(120);
+		assertThat(certificado.getCargaHorariaFormatada()).isEqualTo("2h");
+	}
+
+	@Test
+	void rn07_somaCargaHorariaSomenteDasAtividadesComPresenca() {
+		Atividade primeira = criarAtividadeNoEvento("Java", HOJE.plusDays(1).atTime(10, 0), 2);
+		Atividade segunda = criarAtividadeNoEvento("Oficina", HOJE.plusDays(1).atTime(14, 0), 3);
+		Atividade semPresenca = criarAtividadeNoEvento("Palestra", HOJE.plusDays(2).atTime(9, 0), 1);
+
+		Inscricao presencaPrimeira = inscricaoService.inscrever(participante.getId(), primeira.getId());
+		Inscricao presencaSegunda = inscricaoService.inscrever(participante.getId(), segunda.getId());
+		inscricaoService.inscrever(participante.getId(), semPresenca.getId());
+		inscricaoService.registrarPresenca(presencaPrimeira.getId(), true);
+		inscricaoService.registrarPresenca(presencaSegunda.getId(), true);
+		eventoService.alterarStatus(evento.getId(), StatusEvento.ENCERRADO);
+
+		CertificadoDTO certificado = inscricaoService.gerarCertificado(participante.getId(), evento.getId());
+
+		assertThat(certificado.getAtividades())
+				.extracting(CertificadoDTO.AtividadeCertificado::getTitulo)
+				.containsExactly("Java", "Oficina");
+		assertThat(certificado.getAtividades())
+				.extracting(CertificadoDTO.AtividadeCertificado::getDuracaoMinutos)
+				.containsExactly(120L, 180L);
+		assertThat(certificado.getCargaHorariaMinutos()).isEqualTo(300);
+		assertThat(certificado.getCargaHorariaFormatada()).isEqualTo("5h");
 	}
 
 	private Usuario criarUsuario(String nome, String email) {

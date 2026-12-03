@@ -86,6 +86,7 @@ As rotas `/minhas-inscricoes` e `/minhas-inscricoes/**` exigem `ROLE_PARTICIPANT
 | Rota | Funcionalidade |
 | --- | --- |
 | `GET /minhas-inscricoes` | listar as próprias inscrições com evento, atividade, data, horário e presença |
+| `GET /minhas-inscricoes/certificados/{eventoId}` | emitir o certificado imprimível do próprio participante |
 | `POST /minhas-inscricoes/atividades/{atividadeId}` | inscrever-se em uma atividade |
 | `POST /minhas-inscricoes/{inscricaoId}/cancelar` | cancelar uma inscrição própria antes do início da atividade |
 
@@ -94,6 +95,13 @@ pelo formulário são ignorados. A inscrição exige evento publicado, impede du
 e respeita o total de vagas do evento. O cancelamento só é permitido antes do início
 da atividade e nunca sobre inscrição de outra pessoa (HTTP 403). A página de detalhes
 do evento exibe o botão de inscrição apenas para participantes autenticados.
+
+O certificado (RF14) só é liberado para evento `ENCERRADO` em que o participante tenha
+presença em pelo menos uma atividade. A página é montada a partir das inscrições,
+atividades, evento e usuário, sem entidade JPA de certificado. A carga horária é a soma
+das durações das atividades frequentadas (diferença entre início e fim de cada uma).
+A tela é própria para impressão, com botão "Imprimir certificado" e regras `@media print`
+que ocultam menus, botões e ações.
 
 ## Acesso de demonstração
 

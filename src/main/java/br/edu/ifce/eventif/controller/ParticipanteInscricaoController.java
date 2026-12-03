@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.edu.ifce.eventif.exception.AcessoNegadoException;
+import br.edu.ifce.eventif.exception.CertificadoNaoDisponivelException;
 import br.edu.ifce.eventif.exception.RegraNegocioException;
 import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.service.InscricaoService;
@@ -39,6 +40,22 @@ public class ParticipanteInscricaoController {
 		Long usuarioId = usuarioId(authentication);
 		model.addAttribute("inscricoes", inscricaoService.listarMinhasInscricoes(usuarioId));
 		return "participante/minhas-inscricoes";
+	}
+
+	@GetMapping("/certificados/{eventoId}")
+	public String certificado(@PathVariable Long eventoId, Authentication authentication, Model model,
+			RedirectAttributes redirectAttributes) {
+		Long usuarioId = usuarioId(authentication);
+		try {
+			model.addAttribute("certificado", inscricaoService.gerarCertificado(usuarioId, eventoId));
+			return "participante/certificado";
+		}
+		catch (CertificadoNaoDisponivelException ex) {
+			// Regras do certificado nao cumpridas: volta para a lista com a
+			// explicacao, sem expor dados de outro participante.
+			redirectAttributes.addFlashAttribute("mensagemErro", ex.getMessage());
+			return "redirect:/minhas-inscricoes";
+		}
 	}
 
 	@PostMapping("/atividades/{atividadeId}")

@@ -192,7 +192,8 @@ public class InscricaoService {
 						inscricao.getAtividade().getId(), inscricao.getAtividade().getTitulo(),
 						inscricao.getAtividade().getTipo(), inscricao.getAtividade().getInicio(),
 						inscricao.getAtividade().getFim(), Boolean.TRUE.equals(inscricao.getPresente()),
-						agora.isBefore(inscricao.getAtividade().getInicio())))
+						agora.isBefore(inscricao.getAtividade().getInicio()),
+						inscricao.getAtividade().getEvento().getStatus()))
 				.sorted(Comparator.comparing(MinhaInscricaoDTO::inicio))
 				.toList();
 	}
@@ -216,6 +217,11 @@ public class InscricaoService {
 	/**
 	 * RN07: so gera o certificado quando o evento esta encerrado e o participante
 	 * possui presenca em pelo menos uma atividade desse evento.
+	 *
+	 * <p>O {@code usuarioId} vem da sessao autenticada. Como a consulta e sempre
+	 * limitada a esse participante, ninguem consegue emitir o certificado de
+	 * outra pessoa. Os dados sao lidos das inscricoes, atividades, evento e
+	 * usuario; nao existe entidade JPA de certificado.</p>
 	 */
 	@Transactional(readOnly = true)
 	public CertificadoDTO gerarCertificado(Long usuarioId, Long eventoId) {
@@ -229,11 +235,14 @@ public class InscricaoService {
 					"O certificado so pode ser emitido para eventos encerrados.");
 		}
 
-		List<String> atividadesComPresenca = inscricaoRepository.findByUsuarioId(usuarioId).stream()
+		List<CertificadoDTO.AtividadeCertificado> atividadesComPresenca = inscricaoRepository
+				.findByUsuarioId(usuarioId).stream()
 				.filter(inscricao -> Boolean.TRUE.equals(inscricao.getPresente()))
-				.filter(inscricao -> inscricao.getAtividade().getEvento().getId().equals(eventoId))
-				.map(inscricao -> inscricao.getAtividade().getTitulo())
-				.sorted()
+				.map(Inscricao::getAtividade)
+				.filter(atividade -> atividade.getEvento().getId().equals(eventoId))
+				.sorted(Comparator.comparing(Atividade::getInicio).thenComparing(Atividade::getTitulo))
+				.map(atividade -> new CertificadoDTO.AtividadeCertificado(atividade.getTitulo(),
+						atividade.getInicio(), atividade.getFim()))
 				.toList();
 
 		if (atividadesComPresenca.isEmpty()) {
@@ -241,8 +250,8 @@ public class InscricaoService {
 					"O certificado exige presenca em pelo menos uma atividade do evento.");
 		}
 
-		return new CertificadoDTO(usuario.getNome(), evento.getTitulo(), evento.getCargaHoraria(),
-				evento.getDataInicio(), evento.getDataFim(), atividadesComPresenca);
+		return new CertificadoDTO(usuario.getNome(), evento.getTitulo(), evento.getDataInicio(),
+				evento.getDataFim(), atividadesComPresenca);
 	}
 
 	private Atividade buscarAtividadeDoOrganizador(Long atividadeId, Long organizadorId) {

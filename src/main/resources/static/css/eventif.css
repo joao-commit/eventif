@@ -119,6 +119,157 @@ body {
 	vertical-align: middle;
 }
 
+/* ---------- Certificado imprimivel (RF14) ---------- */
+
+.certificado-pagina {
+	background-color: #eef3f0;
+	min-height: 100vh;
+	padding: 2rem 1rem;
+}
+
+.certificado-acoes {
+	max-width: 900px;
+	margin: 0 auto 1.25rem;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.certificado-documento {
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 3rem;
+	background-color: #ffffff;
+	border: 1px solid #d8e5de;
+	border-top: 0.6rem solid var(--eventif-primary);
+	border-radius: 0.75rem;
+	box-shadow: 0 1rem 2.5rem rgba(11, 61, 44, 0.12);
+}
+
+.certificado-cabecalho {
+	margin-bottom: 2.25rem;
+}
+
+.certificado-cabecalho .eventif-logo {
+	margin-bottom: 0.75rem;
+	background-color: var(--eventif-primary-light);
+	border-color: #bcd9c8;
+	color: var(--eventif-primary-dark);
+}
+
+.certificado-instituicao {
+	margin-bottom: 0.35rem;
+	color: var(--eventif-primary-dark);
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.certificado-titulo {
+	margin-bottom: 0;
+	color: var(--eventif-primary-dark);
+	font-size: 2rem;
+	font-weight: 700;
+}
+
+.certificado-texto {
+	margin-bottom: 2rem;
+	font-size: 1.1rem;
+	line-height: 1.75;
+	text-align: justify;
+}
+
+.certificado-nome,
+.certificado-evento {
+	color: var(--eventif-primary-dark);
+}
+
+.certificado-subtitulo {
+	margin-bottom: 0.75rem;
+	color: var(--eventif-primary-dark);
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+
+.certificado-tabela {
+	margin-bottom: 1.5rem;
+	border-color: #d8e5de;
+}
+
+.certificado-tabela thead th {
+	background-color: var(--eventif-primary-light);
+	border-bottom-color: #bcd9c8;
+	color: var(--eventif-primary-dark);
+	font-size: 0.85rem;
+	text-transform: uppercase;
+}
+
+.certificado-carga {
+	margin-bottom: 2rem;
+	font-size: 1.1rem;
+	text-align: right;
+}
+
+.certificado-carga strong {
+	color: var(--eventif-primary-dark);
+}
+
+.certificado-rodape {
+	padding-top: 1rem;
+	border-top: 1px solid #d8e5de;
+	color: #5b6f67;
+	font-size: 0.85rem;
+	text-align: center;
+}
+
+@media print {
+	@page {
+		size: A4 portrait;
+		margin: 1.5cm;
+	}
+
+	body,
+	.certificado-pagina {
+		background-color: #ffffff !important;
+	}
+
+	.certificado-pagina {
+		min-height: auto;
+		padding: 0;
+	}
+
+	/* Menus, botoes e acoes nao fazem parte do documento impresso. */
+	header.eventif-header,
+	nav.eventif-navbar,
+	footer.eventif-footer,
+	.no-print,
+	.certificado-acoes,
+	.btn,
+	button {
+		display: none !important;
+	}
+
+	.certificado-documento {
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		border: none;
+		border-top: 0.4rem solid var(--eventif-primary);
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.certificado-tabela thead th {
+		background-color: #ffffff !important;
+	}
+
+	.certificado-documento a[href]::after {
+		content: none;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.eventif-card {
 		transition: none;

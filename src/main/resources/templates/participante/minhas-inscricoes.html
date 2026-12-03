@@ -74,16 +74,22 @@
 									th:text="${inscricao.situacaoPresenca}">Ausente</span>
 							</td>
 							<td class="text-end">
-								<form th:if="${inscricao.podeCancelar}"
-									th:action="@{/minhas-inscricoes/{id}/cancelar(id=${inscricao.id})}"
-									method="post" class="d-inline">
-									<button type="submit" class="btn btn-sm btn-outline-danger">
-										Cancelar inscrição
-									</button>
-								</form>
-								<span th:unless="${inscricao.podeCancelar}" class="text-secondary small">
-									Cancelamento indisponível após o início
-								</span>
+								<div class="d-flex flex-column align-items-end gap-2">
+									<a th:if="${inscricao.certificadoDisponivel}" class="btn btn-sm btn-success"
+										th:href="@{/minhas-inscricoes/certificados/{id}(id=${inscricao.eventoId})}">
+										Emitir certificado
+									</a>
+									<form th:if="${inscricao.podeCancelar}"
+										th:action="@{/minhas-inscricoes/{id}/cancelar(id=${inscricao.id})}"
+										method="post" class="d-inline">
+										<button type="submit" class="btn btn-sm btn-outline-danger">
+											Cancelar inscrição
+										</button>
+									</form>
+									<span th:unless="${inscricao.podeCancelar}" class="text-secondary small">
+										Cancelamento indisponível após o início
+									</span>
+								</div>
 							</td>
 						</tr>
 					</tbody>

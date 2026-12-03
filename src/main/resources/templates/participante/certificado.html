@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="|Certificado - ${certificado.tituloEvento} - EventIF|">Certificado - EventIF</title>
+	<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/eventif.css}">
+</head>
+<body class="certificado-pagina">
+
+	<div class="certificado-acoes no-print">
+		<a class="btn btn-outline-secondary" th:href="@{/minhas-inscricoes}">
+			&larr; Voltar para minhas inscrições
+		</a>
+		<button type="button" class="btn btn-primary" onclick="window.print()">
+			Imprimir certificado
+		</button>
+	</div>
+
+	<main class="certificado-documento">
+		<header class="certificado-cabecalho text-center">
+			<span class="eventif-logo" aria-hidden="true">E</span>
+			<p class="certificado-instituicao">EventIF — Instituto Federal do Ceará</p>
+			<h1 class="certificado-titulo">Certificado de Participação</h1>
+		</header>
+
+		<p class="certificado-texto">
+			Certificamos que
+			<strong class="certificado-nome" th:text="${certificado.nomeParticipante}">Nome do participante</strong>
+			participou do evento
+			<strong class="certificado-evento" th:text="${certificado.tituloEvento}">Nome do evento</strong>,
+			realizado de
+			<strong th:text="${#temporals.format(certificado.dataInicio, 'dd/MM/yyyy')}">01/01/2026</strong>
+			a
+			<strong th:text="${#temporals.format(certificado.dataFim, 'dd/MM/yyyy')}">02/01/2026</strong>,
+			nas atividades abaixo relacionadas.
+		</p>
+
+		<section aria-labelledby="titulo-atividades-certificado">
+			<h2 id="titulo-atividades-certificado" class="certificado-subtitulo">
+				Atividades com presença
+			</h2>
+
+			<table class="table certificado-tabela">
+				<caption class="visually-hidden">
+					Atividades frequentadas pelo participante, com data, horário e duração
+				</caption>
+				<thead>
+					<tr>
+						<th scope="col">Atividade</th>
+						<th scope="col">Data</th>
+						<th scope="col">Horário</th>
+						<th scope="col" class="text-end">Duração</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="atividade : ${certificado.atividades}">
+						<td th:text="${atividade.titulo}">Atividade</td>
+						<td class="text-nowrap"
+							th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy')}">01/01/2026</td>
+						<td class="text-nowrap"
+							th:text="|${#temporals.format(atividade.inicio, 'HH:mm')} às ${#temporals.format(atividade.fim, 'HH:mm')}|">
+							10:00 às 12:00
+						</td>
+						<td class="text-end text-nowrap"
+							th:text="${atividade.duracaoFormatada}">2h</td>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+
+		<p class="certificado-carga">
+			Carga horária total:
+			<strong th:text="${certificado.cargaHorariaFormatada}">2h</strong>
+		</p>
+
+		<footer class="certificado-rodape">
+			<p class="mb-1"
+				th:text="|Emitido em ${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}|">
+				Emitido em 01/01/2026
+			</p>
+			<p class="mb-0">EventIF — Sistema de Gestão de Eventos Acadêmicos</p>
+		</footer>
+	</main>
+
+</body>
+</html>

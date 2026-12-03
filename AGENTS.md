@@ -165,6 +165,17 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   página pública de detalhes do evento exibe o botão de inscrição somente para
   participantes autenticados, e a tela Minhas Inscrições exibe evento, atividade,
   data, horário e presença, oferecendo o cancelamento apenas quando permitido.
+- **Certificados (RF14):** a rota
+  `GET /minhas-inscricoes/certificados/{eventoId}` emite o certificado do próprio
+  participante autenticado, sem entidade JPA `Certificado`. O `InscricaoService`
+  lê usuário, evento, atividades e inscrições, exige evento `ENCERRADO` e presença
+  em ao menos uma atividade. A carga horária é a soma das durações das atividades
+  frequentadas (`fim - início`), pois `Atividade` não possui carga horária; o
+  `Evento.cargaHoraria` não é usado no certificado. A página Thymeleaf
+  `participante/certificado.html` é standalone, tem botão "Imprimir certificado" e
+  usa `@media print` em `eventif.css` para ocultar menus, botões e ações. A tela
+  Minhas Inscrições mostra o atalho de emissão apenas quando evento e presença
+  liberam o certificado.
 
 ## MODELO DE DADOS
 
