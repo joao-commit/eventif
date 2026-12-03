@@ -1,6 +1,12 @@
 name: eventif
 
+# Sobe banco PostgreSQL + aplicacao Spring Boot com um unico comando:
+#   docker compose up --build
+#
+# As variaveis vem do arquivo .env (criado a partir de .env.example) e, quando
+# ausentes, usam os valores padrao de desenvolvimento definidos abaixo.
 services:
+
   postgres:
     image: postgres:16-alpine
     container_name: eventif-postgres
@@ -9,14 +15,58 @@ services:
       POSTGRES_USER: ${DB_USERNAME:-eventif}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-eventif}
     ports:
-      - "5433:5432"
+      # Porta do host 5433 para nao conflitar com um PostgreSQL local na 5432.
+      - "${DB_PORT:-5433}:5432"
     volumes:
+      # Volume nomeado: os dados sobrevivem a `docker compose down`.
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
+      # O banco so e considerado pronto quando aceita conexoes com o usuario
+      # e o banco da aplicacao.
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eventif-app
+    depends_on:
+      postgres:
+        # A aplicacao so inicia depois que o healthcheck do banco ficar saudavel,
+        # evitando falhas de conexao na subida.
+        condition: service_healthy
+    environment:
+      # Dentro da rede do compose o banco e acessivel pelo nome do servico na
+      # porta interna 5432 (o mapeamento 5433 e apenas para o host).
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-eventif}
+      DB_USERNAME: ${DB_USERNAME:-eventif}
+      DB_PASSWORD: ${DB_PASSWORD:-eventif}
+
+      # Credenciais dos usuarios de demonstracao (somente desenvolvimento).
+      EVENTIF_ADMIN_EMAIL: ${EVENTIF_ADMIN_EMAIL:-admin@eventif.local}
+      EVENTIF_ADMIN_PASSWORD: ${EVENTIF_ADMIN_PASSWORD:-admin1234}
+      EVENTIF_ORGANIZADOR_EMAIL: ${EVENTIF_ORGANIZADOR_EMAIL:-organizador@eventif.local}
+      EVENTIF_ORGANIZADOR_PASSWORD: ${EVENTIF_ORGANIZADOR_PASSWORD:-organizador1234}
+      EVENTIF_PARTICIPANTE_EMAIL: ${EVENTIF_PARTICIPANTE_EMAIL:-participante@eventif.local}
+      EVENTIF_PARTICIPANTE_PASSWORD: ${EVENTIF_PARTICIPANTE_PASSWORD:-participante1234}
+
+      # Em container o log de SQL fica desligado para nao poluir a saida.
+      SPRING_JPA_SHOW_SQL: "false"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      # Margem para a JVM iniciar e o Hibernate atualizar o schema.
+      start_period: 45s
+    restart: unless-stopped
 
 volumes:
   postgres-data:
