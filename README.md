@@ -1,53 +1,213 @@
-# EventIF
+# EventIF — Sistema de Gestão de Eventos Acadêmicos
 
-Sistema de Gestão de Eventos Acadêmicos — IFCE (Tópicos em Java para a Web).
+## 1. Nome do projeto e integrantes
 
-## Stack
+**EventIF** — Sistema de Gestão de Eventos Acadêmicos.
 
-- Java 21
-- Spring Boot 3.5.16 (Spring MVC, Thymeleaf, Spring Data JPA/Hibernate, Spring Security 6)
-- PostgreSQL na aplicação e H2 nos testes
-- Maven (wrapper incluso)
-- Docker (PostgreSQL local)
+| Integrante | Papel |
+| --- | --- |
+| João Fernandes | Desenvolvimento completo (modelagem, backend, telas, testes e empacotamento) |
 
-## Configuração
+Disciplina: Tópicos em Java para a Web — IFCE.
 
-Copie o exemplo e ajuste os valores se necessário:
+## 2. Objetivo do sistema
+
+O EventIF centraliza a divulgação e a gestão de eventos acadêmicos (palestras,
+minicursos e oficinas). O sistema atende quatro perfis:
+
+- **Visitante** — consulta os eventos publicados, sem autenticação.
+- **Participante** — cadastra-se, inscreve-se em atividades, acompanha suas
+  inscrições, tem a presença registrada e emite o certificado.
+- **Organizador** — cria e publica eventos, gerencia atividades e controla a
+  presença dos inscritos.
+- **Administrador** — gerencia categorias e concede/retira o perfil de
+  organizador.
+
+A aplicação é server-side, com páginas renderizadas por Thymeleaf; não há SPA nem
+consumo de API por JavaScript.
+
+## 3. Tecnologias utilizadas
+
+| Camada | Tecnologia |
+| --- | --- |
+| Linguagem | Java 21 |
+| Framework | Spring Boot 3.5.16 (Spring MVC) |
+| Template engine | Thymeleaf + `thymeleaf-extras-springsecurity6` |
+| Persistência | Spring Data JPA + Hibernate 6 |
+| Segurança | Spring Security 6 (form login, BCrypt, CSRF) |
+| Banco de produção/dev | PostgreSQL 16 |
+| Banco de testes | H2 em memória |
+| Build | Maven (wrapper `./mvnw` incluso) |
+| Front-end | Bootstrap 5.3.3 (WebJar, sem CDN) + CSS próprio |
+| Empacotamento | Docker (build multi-stage) + Docker Compose |
+
+## 4. Pré-requisitos e versões
+
+**Para executar com Docker (recomendado):**
+
+- Docker Engine 24+ (testado com 29.9.2)
+- Docker Compose v2+ (testado com v5.6.1)
+
+Não é necessário instalar Java, Maven ou PostgreSQL na máquina.
+
+**Para executar sem Docker:**
+
+- JDK 21
+- Maven 3.9+ (ou usar o wrapper `./mvnw`)
+- PostgreSQL 16 (local ou em container) acessível na porta configurada
+
+## 5. Como configurar as variáveis de ambiente
+
+Todas as credenciais têm **valores padrão de desenvolvimento** embutidos, então o
+projeto sobe sem nenhuma configuração extra. Para personalizar, crie o `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-O `.env` não é versionado e é lido pelo Spring Boot **e** pelo `docker compose`.
-Variáveis disponíveis: `DB_NAME`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-`EVENTIF_ADMIN_EMAIL`, `EVENTIF_ADMIN_PASSWORD`, `EVENTIF_ORGANIZADOR_EMAIL`,
-`EVENTIF_ORGANIZADOR_PASSWORD`, `EVENTIF_PARTICIPANTE_EMAIL` e
-`EVENTIF_PARTICIPANTE_PASSWORD`.
-Sem o `.env`, a aplicação usa os valores padrão de desenvolvimento declarados em
-`src/main/resources/application.properties`.
+O `.env` é lido **tanto pelo Spring Boot** (execução local) **quanto pelo Docker
+Compose**, e **não é versionado** (está no `.gitignore`). Nenhuma senha real deve ser
+gravada nele.
 
-## Como executar
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `DB_NAME` | `eventif` | nome do banco criado pelo container |
+| `DB_USERNAME` | `eventif` | usuário do banco |
+| `DB_PASSWORD` | `eventif` | senha do banco |
+| `DB_PORT` | `5433` | porta do host mapeada para o PostgreSQL |
+| `DB_URL` | `jdbc:postgresql://localhost:5433/eventif` | URL usada **apenas na execução local**; no Docker a URL é montada automaticamente |
+| `APP_PORT` | `8080` | porta do host mapeada para a aplicação |
+| `EVENTIF_ADMIN_EMAIL` | `admin@eventif.local` | e-mail do administrador de demonstração |
+| `EVENTIF_ADMIN_PASSWORD` | `admin1234` | senha do administrador de demonstração |
+| `EVENTIF_ORGANIZADOR_EMAIL` | `organizador@eventif.local` | e-mail do organizador de demonstração |
+| `EVENTIF_ORGANIZADOR_PASSWORD` | `organizador1234` | senha do organizador de demonstração |
+| `EVENTIF_PARTICIPANTE_EMAIL` | `participante@eventif.local` | e-mail do participante de demonstração |
+| `EVENTIF_PARTICIPANTE_PASSWORD` | `participante1234` | senha do participante de demonstração |
 
-1. Suba o banco de dados (porta **5433**, para não conflitar com um PostgreSQL já instalado):
+> A porta **5433** é usada no host para não conflitar com um PostgreSQL já instalado
+> na 5432. Dentro da rede do Compose, a aplicação fala com o serviço `postgres` na
+> porta interna 5432.
 
-   ```bash
-   docker compose up -d
-   ```
+## 6. Como executar com Docker
 
-2. Execute a aplicação:
+```bash
+docker compose up --build
+```
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+O comando constrói a imagem da aplicação (build multi-stage com Maven + JRE 21) e
+sobe os dois serviços:
 
-3. Acesse <http://localhost:8080>.
+1. `postgres` — PostgreSQL 16 com volume persistente e healthcheck (`pg_isready`);
+2. `app` — Spring Boot, que **só inicia depois** que o banco fica saudável
+   (`depends_on: condition: service_healthy`).
 
-> O login fica em <http://localhost:8080/login>. As rotas públicas são `/`,
-> `/eventos/**`, `/cadastro` e `/login`; as demais exigem autenticação.
+Aguarde a mensagem `Started EventifApplication` e o status `healthy`:
 
-## Área administrativa
+```bash
+docker compose ps
+```
 
-As rotas `/admin` e `/admin/**` exigem `ROLE_ADMIN`:
+Comandos úteis:
+
+```bash
+docker compose logs -f app     # acompanhar os logs da aplicação
+docker compose down            # parar os containers (mantém os dados)
+docker compose down -v         # parar e apagar o volume (zera o banco)
+docker compose up --build -d   # subir em segundo plano
+```
+
+Na primeira execução o `DataInitializer` cria perfis, usuários de demonstração,
+categorias, eventos e atividades. A carga é **idempotente**: reiniciar a aplicação
+não duplica registros.
+
+## 7. URL de acesso
+
+- Aplicação: <http://localhost:8080>
+- Login: <http://localhost:8080/login>
+- Cadastro público: <http://localhost:8080/cadastro>
+
+Se `APP_PORT` for alterado no `.env`, use a porta correspondente.
+
+## 8. Como executar sem Docker
+
+É necessário um PostgreSQL acessível. A forma mais simples é subir apenas o banco
+pelo Compose:
+
+```bash
+docker compose up -d postgres
+```
+
+Depois:
+
+```bash
+./mvnw spring-boot:run
+```
+
+A aplicação usa `DB_URL` (padrão `jdbc:postgresql://localhost:5433/eventif`). Se o
+banco estiver em outro host/porta, ajuste o `.env`.
+
+Para compilar o jar e executá-lo manualmente:
+
+```bash
+./mvnw clean package
+java -jar target/eventif-0.0.1-SNAPSHOT.jar
+```
+
+## 9. Usuários de teste e senhas de demonstração
+
+Criados automaticamente na primeira execução (somente para desenvolvimento):
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Administrador | `admin@eventif.local` | `admin1234` |
+| Organizador | `organizador@eventif.local` | `organizador1234` |
+| Participante | `participante@eventif.local` | `participante1234` |
+
+> Essas credenciais podem ser trocadas pelas variáveis `EVENTIF_*` do `.env`.
+> **Não use estas senhas em ambiente real.**
+
+Também é possível criar um participante novo em `/cadastro`.
+
+## 10. Principais pacotes e estrutura do projeto
+
+```
+src/main/java/br/edu/ifce/eventif/
+├── config/       SecurityConfig, DataInitializer (carga inicial idempotente)
+├── controller/   Home, Cadastro, Admin*, Organizador*, Participante*
+├── service/      regras de negócio (Evento, Atividade, Inscricao, Usuario, Categoria)
+├── repository/   interfaces Spring Data JPA
+├── model/        entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
+├── dto/          formulários e objetos de tela (EventoForm, AtividadeForm, CertificadoDTO...)
+├── enums/        StatusEvento, TipoAtividade
+└── exception/    exceções de regra de negócio
+
+src/main/resources/
+├── templates/            páginas Thymeleaf (fragments, admin, organizador, participante)
+├── static/css/           estilos próprios (inclui regras de impressão do certificado)
+└── application.properties
+
+src/test/java/...         testes unitários, de repositório, de segurança e de integração web
+Dockerfile                build multi-stage (Maven -> JRE 21 Alpine)
+docker-compose.yml        aplicação + PostgreSQL + healthchecks + volume
+.env.example              modelo das variáveis de ambiente (o .env não é versionado)
+```
+
+Entidades e tabelas principais: `usuarios`, `perfis`, `usuarios_perfis`, `categorias`,
+`eventos`, `atividades` e `inscricoes`. `Inscricao` é única por par
+(usuário, atividade).
+
+## 11. Funcionalidades implementadas
+
+### Área pública (visitante)
+
+- Listagem apenas de eventos `PUBLICADO`, com paginação de 6 itens e filtro por
+  categoria via formulário GET (sem JavaScript).
+- Página de detalhes do evento com descrição, local, período, vagas restantes e
+  atividades (com total de inscritos e saldo de vagas compartilhado do evento).
+- Cadastro público de conta, que sempre cria um usuário com perfil `PARTICIPANTE`.
+- Login e logout; página dedicada de erro 403.
+
+### Administrador (`ROLE_ADMIN`)
 
 | Rota | Funcionalidade |
 | --- | --- |
@@ -55,76 +215,84 @@ As rotas `/admin` e `/admin/**` exigem `ROLE_ADMIN`:
 | `/admin/categorias` | listar, criar, editar e excluir categorias |
 | `/admin/usuarios` | listar usuários e conceder/retirar `ORGANIZADOR` |
 
-Categorias com eventos vinculados não podem ser excluídas. Na tela de usuários, os
-dados de autenticação (nome, e-mail, senha e situação) são apenas exibidos; o perfil
-`ADMIN` não é removível e o `PARTICIPANTE` é mantido como perfil padrão.
+Categorias com eventos vinculados não podem ser excluídas. Nome, e-mail, senha e
+situação das contas são somente leitura; `ADMIN` não é removível e o `PARTICIPANTE`
+é mantido como perfil padrão.
 
-## Área do organizador
-
-As rotas `/organizador/eventos` e `/organizador/eventos/**` exigem `ROLE_ORGANIZADOR`:
+### Organizador (`ROLE_ORGANIZADOR`)
 
 | Rota | Funcionalidade |
 | --- | --- |
-| `/organizador/eventos` | listar os eventos do organizador autenticado |
-| `/organizador/eventos/novo` | formulário de criação |
+| `/organizador/eventos` | listar os próprios eventos |
+| `/organizador/eventos/novo` | criar evento (sempre nasce `RASCUNHO`) |
 | `/organizador/eventos/{id}` | detalhes do evento |
-| `/organizador/eventos/{id}/editar` | formulário de edição |
-| `/organizador/eventos/{id}/publicar` | publicar um rascunho |
-| `/organizador/eventos/{id}/encerrar` | encerrar um evento publicado |
-| `/organizador/eventos/{id}/excluir` | excluir um evento em rascunho |
+| `/organizador/eventos/{id}/editar` | editar evento (enquanto não encerrado) |
+| `/organizador/eventos/{id}/publicar` | publicar rascunho |
+| `/organizador/eventos/{id}/encerrar` | encerrar evento publicado |
+| `/organizador/eventos/{id}/excluir` | excluir evento em rascunho e sem atividades |
+| `/organizador/eventos/{id}/atividades` | listar, criar, editar e excluir atividades |
+| `/organizador/eventos/{id}/atividades/{a}/inscritos` | listar inscritos |
+| `/organizador/eventos/{id}/atividades/{a}/presencas` | registrar presença em lote |
 
-O organizador é sempre obtido do usuário autenticado, nunca do formulário. Todo evento
-nasce como `RASCUNHO` e só pode ser excluído nesse estado e sem atividades cadastradas.
-As transições permitidas são `RASCUNHO -> PUBLICADO -> ENCERRADO`; eventos encerrados
-não podem ser editados. Um organizador só acessa os próprios eventos: tentativas de
-abrir ou alterar o evento de outro proprietário recebem HTTP 403.
+Ciclo de vida do evento: `RASCUNHO -> PUBLICADO -> ENCERRADO`. O organizador é
+sempre obtido da sessão autenticada, nunca do formulário. Tentativas de acessar o
+evento de outro organizador retornam HTTP 403. As atividades devem ocorrer dentro
+do período do evento e só podem ser excluídas quando não há inscrições.
 
-## Área do participante
-
-As rotas `/minhas-inscricoes` e `/minhas-inscricoes/**` exigem `ROLE_PARTICIPANTE`:
+### Participante (`ROLE_PARTICIPANTE`)
 
 | Rota | Funcionalidade |
 | --- | --- |
-| `GET /minhas-inscricoes` | listar as próprias inscrições com evento, atividade, data, horário e presença |
-| `GET /minhas-inscricoes/certificados/{eventoId}` | emitir o certificado imprimível do próprio participante |
-| `POST /minhas-inscricoes/atividades/{atividadeId}` | inscrever-se em uma atividade |
-| `POST /minhas-inscricoes/{inscricaoId}/cancelar` | cancelar uma inscrição própria antes do início da atividade |
+| `GET /minhas-inscricoes` | listar inscrições com evento, atividade, data, horário e presença |
+| `POST /minhas-inscricoes/atividades/{id}` | inscrever-se em uma atividade |
+| `POST /minhas-inscricoes/{id}/cancelar` | cancelar a própria inscrição |
+| `GET /minhas-inscricoes/certificados/{eventoId}` | emitir o certificado imprimível |
 
-O participante é sempre obtido da sessão autenticada; campos `usuarioId` enviados
-pelo formulário são ignorados. A inscrição exige evento publicado, impede duplicidade
-e respeita o total de vagas do evento. O cancelamento só é permitido antes do início
-da atividade e nunca sobre inscrição de outra pessoa (HTTP 403). A página de detalhes
-do evento exibe o botão de inscrição apenas para participantes autenticados.
+Regras aplicadas: inscrição apenas em evento publicado; sem duplicidade; respeito ao
+total de vagas do evento; cancelamento somente antes do início da atividade e apenas
+pelo próprio dono (HTTP 403 caso contrário). O certificado exige evento `ENCERRADO`
+e presença em ao menos uma atividade; a carga horária é a soma das durações das
+atividades frequentadas.
 
-O certificado (RF14) só é liberado para evento `ENCERRADO` em que o participante tenha
-presença em pelo menos uma atividade. A página é montada a partir das inscrições,
-atividades, evento e usuário, sem entidade JPA de certificado. A carga horária é a soma
-das durações das atividades frequentadas (diferença entre início e fim de cada uma).
-A tela é própria para impressão, com botão "Imprimir certificado" e regras `@media print`
-que ocultam menus, botões e ações.
+### Regras de negócio centrais
 
-## Acesso de demonstração
+- Senhas armazenadas com BCrypt; nenhuma senha em texto puro no banco.
+- Validação de formulários com Bean Validation no servidor.
+- Propriedade de recursos verificada na camada de serviço em toda operação.
+- Datas coerentes (fim nunca antes do início; atividade dentro do evento).
 
-Na primeira execução, `DataInitializer` cria os perfis `ADMIN`, `ORGANIZADOR` e
-`PARTICIPANTE`, três usuários, duas categorias e dois eventos com atividades. A
-rotina verifica cada registro antes de inserir, portanto reiniciar a aplicação
-não duplica os dados.
+## 12. Extras implementados
 
-| Perfil | Email padrão | Senha padrão |
-| --- | --- | --- |
-| ADMIN | `admin@eventif.local` | `admin1234` |
-| ORGANIZADOR | `organizador@eventif.local` | `organizador1234` |
-| PARTICIPANTE | `participante@eventif.local` | `participante1234` |
+- **Certificado imprimível** gerado a partir das inscrições, sem entidade JPA de
+  certificado, com layout próprio e regras `@media print`.
+- **Carga inicial idempotente** com credenciais configuráveis por ambiente.
+- **Docker multi-stage** com imagem final apenas de JRE, execução como usuário
+  não-root e cache de dependências Maven.
+- **Healthchecks** de banco e aplicação + `depends_on: condition: service_healthy`
+  evitando falha de conexão na subida.
+- **Volume nomeado** garantindo persistência do PostgreSQL entre reinícios.
+- **`.dockerignore`** impedindo que `.env`, `.git` e `target/` entrem na imagem.
+- **Página de erro 403** amigável e mensagens de flash padronizadas.
+- **Testes automatizados** em H2 (101 testes: unidade, repositórios, segurança e
+  integração web com MockMvc).
 
-As credenciais são apenas valores de desenvolvimento e podem ser trocadas pelas
-variáveis `EVENTIF_*_EMAIL` e `EVENTIF_*_PASSWORD` descritas acima. Nenhum segredo
-real é versionado.
+## 13. Funcionalidades pendentes
 
-## Banco de dados
+Não há funcionalidade do escopo atual pendente de implementação. Limitações
+conhecidas do escopo entregue:
 
-O `docker-compose.yml` cria o banco `eventif` com usuário/senha `eventif` (valores de
-desenvolvimento, sobrescritos pelas variáveis do `.env`). Não há credenciais reais no
-repositório.
+- Sem envio de e-mail (confirmação de inscrição, recuperação de senha).
+- Sem upload de imagens/banners dos eventos.
+- Sem migrações versionadas de banco (o schema é criado por `ddl-auto=update`,
+  adequado a este projeto didático).
+- Lista do organizador sem paginação (volume pequeno de eventos por organizador).
+- Autenticação apenas por formulário (sem login social ou API REST).
+
+## 14. Vídeo explicativo
+
+Link do vídeo: https://docs.google.com/document/d/1_VegdSbpULjTDRZhLEeaiYLMt1cKTvI92_K10UvFtU0/edit?usp=sharing
+
+---
 
 ## Testes
 
@@ -132,29 +300,17 @@ repositório.
 ./mvnw test
 ```
 
-Os testes usam H2 em memória (`src/test/resources/application.properties`), então não
-dependem do PostgreSQL nem do Docker.
+Os testes usam H2 em memória (`src/test/resources/application.properties`), portanto
+não dependem de Docker nem do PostgreSQL. Resultado atual: **101 testes, 0 falhas**.
 
-## Modelo de dados
+## Segurança
 
-| Tabela | Conteúdo |
-| --- | --- |
-| `usuarios` | contas do sistema (email único, senha com hash) |
-| `perfis` | perfis de acesso dos usuários autenticados (`ADMIN`, `ORGANIZADOR` e `PARTICIPANTE`); visitante é o acesso anônimo |
-| `usuarios_perfis` | associação N:N entre usuários e perfis |
-| `categorias` | categorias dos eventos |
-| `eventos` | eventos acadêmicos, com categoria e organizador |
-| `atividades` | palestras, minicursos e oficinas de um evento |
-| `inscricoes` | inscrição de um usuário em uma atividade (única por par) |
+- Nenhuma senha real, token ou `.env` é versionado; apenas `.env.example`.
+- Credenciais de demonstração existem somente para desenvolvimento.
+- Rotas protegidas por perfil (`ADMIN`, `ORGANIZADOR`, `PARTICIPANTE`) no
+  `SecurityConfig`.
+- CSRF habilitado por padrão no Spring Security (formulários enviam `_csrf`).
+- Sessão invalidada no logout; cookie `JSESSIONID` removido.
+- Container da aplicação roda como usuário `eventif`, sem privilégios de root.
 
-As entidades ficam em `br.edu.ifce.eventif.model` e os enums em `br.edu.ifce.eventif.enums`.
-
-## Estrutura
-
-```
-src/main/java/br/edu/ifce/eventif/     codigo da aplicacao
-src/main/resources/templates/          paginas Thymeleaf
-src/main/resources/static/             CSS, JS e imagens
-```
-
-As regras permanentes do projeto estão em [AGENTS.md](AGENTS.md).
+As diretrizes permanentes do projeto estão em [AGENTS.md](AGENTS.md).

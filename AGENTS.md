@@ -92,10 +92,13 @@ O sistema atende quatro perfis: **visitante**, **participante**, **organizador**
 ## COMANDOS
 
 ```bash
-./mvnw spring-boot:run     # executar a aplicação
-./mvnw test                # executar os testes
+./mvnw spring-boot:run     # executar a aplicação (PostgreSQL já no ar)
+./mvnw test                # executar os testes (H2 em memória)
 ./mvnw clean package       # compilar e empacotar
-docker compose up -d       # subir o PostgreSQL (quando o compose existir)
+docker compose up --build  # subir banco + aplicação (entrega)
+docker compose up -d postgres  # subir apenas o banco para a execução local
+docker compose down        # parar os containers (mantém o volume)
+docker compose down -v     # parar e apagar o volume do banco
 ```
 
 ---
@@ -176,6 +179,15 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   usa `@media print` em `eventif.css` para ocultar menus, botões e ações. A tela
   Minhas Inscrições mostra o atalho de emissão apenas quando evento e presença
   liberam o certificado.
+- **Entrega em Docker:** `Dockerfile` multi-stage (build com
+  `maven:3.9-eclipse-temurin-21`, runtime com `eclipse-temurin:21-jre-alpine`),
+  executando como usuário `eventif` (não-root) e com `curl` para o healthcheck. O
+  `docker-compose.yml` sobe `postgres` (16-alpine, volume nomeado `postgres-data`,
+  healthcheck `pg_isready`) e `app`, que depende de `condition: service_healthy`.
+  Dentro da rede o banco é `postgres:5432`; no host a porta é `${DB_PORT:-5433}`. O
+  `.env` (não versionado) alimenta ambos os serviços e o Spring Boot local; o
+  `.dockerignore` exclui `.env`, `.git`, `target` e `src/test` do contexto de build.
+  Os testes não fazem parte da imagem: rodam com `./mvnw test` sobre H2.
 
 ## MODELO DE DADOS
 
