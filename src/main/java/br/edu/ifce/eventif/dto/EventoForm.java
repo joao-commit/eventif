@@ -2,6 +2,8 @@ package br.edu.ifce.eventif.dto;
 
 import java.time.LocalDate;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -28,9 +30,11 @@ public class EventoForm {
 	private String local;
 
 	@NotNull(message = "A data de inicio e obrigatoria")
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
 	private LocalDate dataInicio;
 
 	@NotNull(message = "A data de fim e obrigatoria")
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
 	private LocalDate dataFim;
 
 	@NotNull(message = "A carga horaria e obrigatoria")

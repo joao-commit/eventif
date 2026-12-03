@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="${edicao} ? 'Editar evento - EventIF' : 'Novo evento - EventIF'">
+		Evento - EventIF
+	</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/organizador/eventos}">Meus eventos</a></li>
+				<li class="breadcrumb-item active" aria-current="page"
+					th:text="${edicao} ? 'Editar' : 'Novo'">Novo</li>
+			</ol>
+		</nav>
+
+		<div class="row justify-content-center">
+			<div class="col-12 col-lg-9">
+				<div class="card border-0 shadow-sm">
+					<div class="card-body p-4 p-md-5">
+						<h1 class="h3 fw-bold mb-2"
+							th:text="${edicao} ? 'Editar evento' : 'Novo evento'">
+							Novo evento
+						</h1>
+						<p class="text-secondary mb-4">
+							<span th:unless="${edicao}">
+								Todo evento é criado como <strong>rascunho</strong>. A publicação é
+								uma ação separada, feita na página Meus eventos.
+							</span>
+							<span th:if="${edicao}">
+								Eventos encerrados não podem ser editados. O organizador do evento
+								é sempre o usuário autenticado.
+							</span>
+						</p>
+
+						<form th:action="${edicao} ? @{/organizador/eventos/{id}(id=${eventoId})} : @{/organizador/eventos}"
+							th:object="${eventoForm}" method="post" novalidate>
+							<div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger" role="alert">
+								<p class="mb-0" th:each="erro : ${#fields.globalErrors()}"
+									th:text="${erro}">Não foi possível salvar o evento.</p>
+							</div>
+							<div class="row g-3">
+								<div class="col-12">
+									<label for="titulo" class="form-label fw-semibold">Título</label>
+									<input type="text" id="titulo" class="form-control" th:field="*{titulo}"
+										th:errorclass="is-invalid" maxlength="150"
+										placeholder="Ex.: Semana de Tecnologia" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('titulo')}"
+										th:errors="*{titulo}">Informe o título do evento.</div>
+								</div>
+
+								<div class="col-12">
+									<label for="descricao" class="form-label fw-semibold">Descrição</label>
+									<textarea id="descricao" class="form-control" th:field="*{descricao}"
+										th:errorclass="is-invalid" rows="4" maxlength="2000"
+										placeholder="Descreva o objetivo e a programação do evento." required></textarea>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('descricao')}"
+										th:errors="*{descricao}">Informe a descrição do evento.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="local" class="form-label fw-semibold">Local</label>
+									<input type="text" id="local" class="form-control" th:field="*{local}"
+										th:errorclass="is-invalid" maxlength="200"
+										placeholder="Ex.: Auditório Central" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('local')}"
+										th:errors="*{local}">Informe o local do evento.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="categoriaId" class="form-label fw-semibold">Categoria</label>
+									<select id="categoriaId" class="form-select" th:field="*{categoriaId}"
+										th:errorclass="is-invalid" required>
+										<option value="">Selecione uma categoria</option>
+										<option th:each="categoria : ${categorias}" th:value="${categoria.id}"
+											th:text="${categoria.nome}">Categoria</option>
+									</select>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}"
+										th:errors="*{categoriaId}">Selecione a categoria do evento.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="dataInicio" class="form-label fw-semibold">Data de início</label>
+									<input type="date" id="dataInicio" class="form-control"
+										th:field="*{dataInicio}" th:errorclass="is-invalid" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('dataInicio')}"
+										th:errors="*{dataInicio}">Informe a data de início.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="dataFim" class="form-label fw-semibold">Data de fim</label>
+									<input type="date" id="dataFim" class="form-control"
+										th:field="*{dataFim}" th:errorclass="is-invalid" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('dataFim')}"
+										th:errors="*{dataFim}">Informe a data de fim.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="cargaHoraria" class="form-label fw-semibold">Carga horária (horas)</label>
+									<input type="number" id="cargaHoraria" class="form-control"
+										th:field="*{cargaHoraria}" th:errorclass="is-invalid" min="1" step="1"
+										required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('cargaHoraria')}"
+										th:errors="*{cargaHoraria}">A carga horária deve ser maior que zero.</div>
+								</div>
+
+								<div class="col-12 col-md-6">
+									<label for="vagas" class="form-label fw-semibold">Vagas</label>
+									<input type="number" id="vagas" class="form-control" th:field="*{vagas}"
+										th:errorclass="is-invalid" min="0" step="1" required>
+									<div class="invalid-feedback" th:if="${#fields.hasErrors('vagas')}"
+										th:errors="*{vagas}">O número de vagas não pode ser negativo.</div>
+								</div>
+							</div>
+
+							<div class="d-flex flex-wrap gap-2 mt-4">
+								<button type="submit" class="btn btn-primary fw-semibold"
+									th:text="${edicao} ? 'Salvar alterações' : 'Criar evento'">
+									Criar evento
+								</button>
+								<a class="btn btn-outline-secondary" th:href="@{/organizador/eventos}">Cancelar</a>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+</body>
+</html>

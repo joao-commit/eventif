@@ -138,6 +138,13 @@ docker compose up -d       # subir o PostgreSQL (quando o compose existir)
   área. `ADMIN` e `PARTICIPANTE` não são removidos pela interface; se a conta ficaria
   sem perfil ao retirar `ORGANIZADOR`, o `PARTICIPANTE` é readicionado. A coleção de
   perfis é um `Set`, e a concessão repetida é recusada para não duplicar vínculos.
+- **Área do organizador:** `/organizador/eventos` e `/organizador/eventos/**` exigem
+  `ROLE_ORGANIZADOR`. O organizador autenticado é obtido pelo e-mail da sessão e nunca
+  por campo do formulário. O `EventoService` centraliza a criação (sempre em
+  `RASCUNHO`), a edição, a exclusão (somente rascunho sem atividades) e as transições
+  `RASCUNHO -> PUBLICADO -> ENCERRADO`. A propriedade do evento é verificada em toda
+  operação, inclusive ao detalhar e editar; tentativas sobre evento de outro
+  organizador lançam `AcessoNegadoException`, respondida como HTTP 403.
 
 ## MODELO DE DADOS
 

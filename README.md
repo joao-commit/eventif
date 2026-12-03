@@ -59,6 +59,26 @@ Categorias com eventos vinculados não podem ser excluídas. Na tela de usuário
 dados de autenticação (nome, e-mail, senha e situação) são apenas exibidos; o perfil
 `ADMIN` não é removível e o `PARTICIPANTE` é mantido como perfil padrão.
 
+## Área do organizador
+
+As rotas `/organizador/eventos` e `/organizador/eventos/**` exigem `ROLE_ORGANIZADOR`:
+
+| Rota | Funcionalidade |
+| --- | --- |
+| `/organizador/eventos` | listar os eventos do organizador autenticado |
+| `/organizador/eventos/novo` | formulário de criação |
+| `/organizador/eventos/{id}` | detalhes do evento |
+| `/organizador/eventos/{id}/editar` | formulário de edição |
+| `/organizador/eventos/{id}/publicar` | publicar um rascunho |
+| `/organizador/eventos/{id}/encerrar` | encerrar um evento publicado |
+| `/organizador/eventos/{id}/excluir` | excluir um evento em rascunho |
+
+O organizador é sempre obtido do usuário autenticado, nunca do formulário. Todo evento
+nasce como `RASCUNHO` e só pode ser excluído nesse estado e sem atividades cadastradas.
+As transições permitidas são `RASCUNHO -> PUBLICADO -> ENCERRADO`; eventos encerrados
+não podem ser editados. Um organizador só acessa os próprios eventos: tentativas de
+abrir ou alterar o evento de outro proprietário recebem HTTP 403.
+
 ## Acesso de demonstração
 
 Na primeira execução, `DataInitializer` cria os perfis `ADMIN`, `ORGANIZADOR` e

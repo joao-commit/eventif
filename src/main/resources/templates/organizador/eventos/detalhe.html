@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head>
+	<title th:text="|${evento.titulo} - Meus eventos - EventIF|">Detalhes do evento - EventIF</title>
+</head>
+<body>
+
+	<main>
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb mb-0">
+				<li class="breadcrumb-item"><a th:href="@{/}">Início</a></li>
+				<li class="breadcrumb-item"><a th:href="@{/organizador/eventos}">Meus eventos</a></li>
+				<li class="breadcrumb-item active" aria-current="page"
+					th:text="${evento.titulo}">Evento</li>
+			</ol>
+		</nav>
+
+		<article class="card border-0 shadow-sm mb-4 overflow-hidden">
+			<div class="eventif-detail-header p-4 p-md-5 text-white">
+				<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+					<span class="badge text-bg-light border" th:text="${evento.categoria.nome}">Categoria</span>
+					<span th:if="${evento.status.toString() == 'RASCUNHO'}"
+						class="badge text-bg-secondary">RASCUNHO</span>
+					<span th:if="${evento.status.toString() == 'PUBLICADO'}"
+						class="badge text-bg-success">PUBLICADO</span>
+					<span th:if="${evento.status.toString() == 'ENCERRADO'}"
+						class="badge text-bg-dark">ENCERRADO</span>
+				</div>
+				<h1 class="display-6 fw-bold mb-3" th:text="${evento.titulo}">Título do evento</h1>
+				<p class="lead mb-0 eventif-pre-line" th:text="${evento.descricao}">
+					Descrição do evento.
+				</p>
+			</div>
+
+			<div class="card-body p-4">
+				<div class="row g-4">
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Período</span>
+						<strong
+							th:text="|${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')} a ${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}|">
+							01/01/2026 a 02/01/2026
+						</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Local</span>
+						<strong th:text="${evento.local}">Auditório</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Carga horária</span>
+						<strong th:text="|${evento.cargaHoraria} horas|">20 horas</strong>
+					</div>
+					<div class="col-12 col-sm-6 col-lg">
+						<span class="d-block text-secondary small text-uppercase fw-semibold">Vagas</span>
+						<strong th:text="${evento.vagas}">100</strong>
+					</div>
+				</div>
+
+				<hr class="my-4">
+
+				<p class="mb-0 small text-secondary">
+					Organizado por
+					<strong class="text-dark" th:text="${evento.organizador.nome}">Organizador</strong>.
+				</p>
+			</div>
+		</article>
+
+		<div class="alert alert-info" role="alert"
+			th:if="${evento.status.toString() == 'RASCUNHO'}">
+			Este evento ainda está em rascunho e não aparece na área pública. Publique-o
+			quando os dados estiverem prontos.
+		</div>
+
+		<div class="alert alert-success" role="alert"
+			th:if="${evento.status.toString() == 'PUBLICADO'}">
+			Este evento está publicado e disponível para consulta na área pública.
+		</div>
+
+		<div class="alert alert-secondary" role="alert"
+			th:if="${evento.status.toString() == 'ENCERRADO'}">
+			Este evento está encerrado. Os dados ficam disponíveis para consulta, mas não
+			podem mais ser editados.
+		</div>
+
+		<div class="d-flex flex-wrap gap-2">
+			<a class="btn btn-outline-secondary" th:href="@{/organizador/eventos}">
+				&larr; Voltar para meus eventos
+			</a>
+
+			<a th:if="${evento.status.toString() != 'ENCERRADO'}"
+				class="btn btn-outline-primary"
+				th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">Editar</a>
+
+			<form th:if="${evento.status.toString() == 'RASCUNHO'}"
+				th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
+				method="post" class="d-inline">
+				<button type="submit" class="btn btn-success">Publicar</button>
+			</form>
+
+			<form th:if="${evento.status.toString() == 'PUBLICADO'}"
+				th:action="@{/organizador/eventos/{id}/encerrar(id=${evento.id})}"
+				method="post" class="d-inline"
+				onsubmit="return confirm('Encerrar este evento? Depois disso ele não poderá mais ser editado.');">
+				<button type="submit" class="btn btn-dark">Encerrar</button>
+			</form>
+
+			<form th:if="${evento.status.toString() == 'RASCUNHO'}"
+				th:action="@{/organizador/eventos/{id}/excluir(id=${evento.id})}"
+				method="post" class="d-inline"
+				onsubmit="return confirm('Excluir este rascunho? Esta ação não pode ser desfeita.');">
+				<button type="submit" class="btn btn-outline-danger">Excluir</button>
+			</form>
+
+			<a th:if="${evento.status.toString() == 'PUBLICADO'}"
+				class="btn btn-outline-success" th:href="@{/eventos/{id}(id=${evento.id})}">
+				Ver página pública
+			</a>
+		</div>
+	</main>
+
+</body>
+</html>

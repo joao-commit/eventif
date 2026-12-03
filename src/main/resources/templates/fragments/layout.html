@@ -48,7 +48,7 @@
 
 				<span sec:authorize="isAuthenticated()" class="d-flex flex-row flex-wrap align-items-center gap-2">
 					<a sec:authorize="hasRole('ORGANIZADOR')" class="nav-link"
-						th:href="@{/organizador}">Painel do organizador</a>
+						th:href="@{/organizador/eventos}">Painel do organizador</a>
 					<a sec:authorize="hasRole('ADMIN')" class="nav-link"
 						th:href="@{/admin}">Administração</a>
 					<form th:action="@{/logout}" method="post" class="d-inline">
