@@ -1,6 +1,5 @@
 package br.edu.ifce.eventif.config;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -91,7 +90,7 @@ public class DataInitializer implements CommandLineRunner {
 	public void run(String... args) {
 		migrarPerfisLegados();
 
-		LocalDate hoje = LocalDate.now();
+		LocalDateTime hoje = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
 
 		Perfil perfilAdmin = obterOuCriarPerfil("ROLE_ADMIN");
 		Perfil perfilOrganizador = obterOuCriarPerfil("ROLE_ORGANIZADOR");
@@ -107,8 +106,9 @@ public class DataInitializer implements CommandLineRunner {
 
 		Evento semana = obterOuCriarEvento("Semana de Tecnologia",
 				"Palestras e minicursos sobre desenvolvimento de software e carreira em tecnologia.",
-				"Auditorio Central", hoje.plusDays(10).atTime(8, 0), hoje.plusDays(12).atTime(22, 0), 20, 100,
-				tecnologia, organizador, StatusEvento.PUBLICADO);
+				"Auditorio Central", hoje.plusDays(10).withHour(8).withMinute(0),
+				hoje.plusDays(12).withHour(22).withMinute(0), 20, 100, tecnologia, organizador,
+				StatusEvento.PUBLICADO);
 		criarAtividadeSeAusente("Palestra de abertura: Java no mercado", TipoAtividade.PALESTRA, "Ana Lima",
 				semana.getDataInicio().withHour(19).withMinute(0),
 				semana.getDataInicio().withHour(20).withMinute(30), semana);
@@ -118,8 +118,9 @@ public class DataInitializer implements CommandLineRunner {
 
 		Evento encontro = obterOuCriarEvento("Encontro de Gestao e Inovacao",
 				"Oficinas sobre gestao, inovacao e planejamento de carreira.",
-				"Sala de Seminarios", hoje.plusDays(20).atTime(8, 0), hoje.plusDays(21).atTime(22, 0), 12, 60,
-				gestao, organizador, StatusEvento.PUBLICADO);
+				"Sala de Seminarios", hoje.plusDays(20).withHour(8).withMinute(0),
+				hoje.plusDays(21).withHour(22).withMinute(0), 12, 60, gestao, organizador,
+				StatusEvento.PUBLICADO);
 		criarAtividadeSeAusente("Oficina de planejamento de carreira", TipoAtividade.OFICINA, "Maria Souza",
 				encontro.getDataInicio().withHour(9).withMinute(0),
 				encontro.getDataInicio().withHour(12).withMinute(0), encontro);

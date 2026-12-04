@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,7 +88,8 @@ class InterfacePublicaIntegrationTest {
 	@Test
 	void filtraEventosPorCategoria() throws Exception {
 		Categoria categoria = criarCategoria("Saude");
-		criarEventoPublicado("Simposio de Saude", categoria, LocalDate.now().plusDays(40));
+		criarEventoPublicado("Simposio de Saude", categoria,
+				LocalDateTime.now().plusDays(40).withHour(8).withMinute(0));
 
 		mockMvc.perform(get("/eventos").param("categoria", categoria.getId().toString()))
 				.andExpect(status().isOk())
@@ -100,7 +101,8 @@ class InterfacePublicaIntegrationTest {
 	void paginaOsResultadosDaListagem() throws Exception {
 		Categoria categoria = categoriaService.listarTodas().get(0);
 		for (int i = 0; i < 5; i++) {
-			criarEventoPublicado("Evento extra " + i, categoria, LocalDate.now().plusDays(100 + i));
+			criarEventoPublicado("Evento extra " + i, categoria,
+					LocalDateTime.now().plusDays(100 + i).withHour(8).withMinute(0));
 		}
 
 		mockMvc.perform(get("/eventos").param("page", "0"))
@@ -154,7 +156,7 @@ class InterfacePublicaIntegrationTest {
 		Categoria categoria = categoriaService.listarTodas().get(0);
 		Usuario organizador = usuarioRepository.findByEmail(organizadorEmail).orElseThrow();
 		Evento rascunho = eventoService.criar(eventoForm("Evento em rascunho", categoria,
-				LocalDate.now().plusDays(30)), organizador.getId());
+				LocalDateTime.now().plusDays(30).withHour(8).withMinute(0)), organizador.getId());
 
 		mockMvc.perform(get("/eventos/{id}", rascunho.getId()))
 				.andExpect(status().is3xxRedirection())
@@ -218,19 +220,19 @@ class InterfacePublicaIntegrationTest {
 		return categoriaService.criar(form);
 	}
 
-	private Evento criarEventoPublicado(String titulo, Categoria categoria, LocalDate inicio) {
+	private Evento criarEventoPublicado(String titulo, Categoria categoria, LocalDateTime inicio) {
 		Usuario organizador = usuarioRepository.findByEmail(organizadorEmail).orElseThrow();
 		Evento evento = eventoService.criar(eventoForm(titulo, categoria, inicio), organizador.getId());
 		return eventoService.alterarStatus(evento.getId(), StatusEvento.PUBLICADO);
 	}
 
-	private EventoForm eventoForm(String titulo, Categoria categoria, LocalDate inicio) {
+	private EventoForm eventoForm(String titulo, Categoria categoria, LocalDateTime inicio) {
 		EventoForm form = new EventoForm();
 		form.setTitulo(titulo);
 		form.setDescricao("Descricao do evento de teste.");
 		form.setLocal("Auditorio");
-		form.setDataInicio(inicio.atTime(8, 0));
-		form.setDataFim(inicio.plusDays(1).atTime(22, 0));
+		form.setDataInicio(inicio);
+		form.setDataFim(inicio.plusDays(1).withHour(22).withMinute(0));
 		form.setCargaHoraria(10);
 		form.setVagas(50);
 		form.setCategoriaId(categoria.getId());

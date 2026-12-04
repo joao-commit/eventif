@@ -293,11 +293,9 @@ conhecidas do escopo entregue:
 
 ## 14. Vídeo explicativo
 
-Link do vídeo: **a ser inserido após a gravação.**
+Link do vídeo: **https://drive.google.com/drive/folders/17QsRjJqG54hQzDPh4ttcJf4QIbVo9KM_?usp=drive_link**
 
-> Este campo está reservado para o link do vídeo de demonstração. Nenhum link
-> foi inventado; ele deve ser adicionado somente depois que o vídeo for gravado
-> e publicado.
+
 
 ---
 

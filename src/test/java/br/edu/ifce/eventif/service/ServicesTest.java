@@ -3,7 +3,6 @@ package br.edu.ifce.eventif.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -42,7 +41,8 @@ import br.edu.ifce.eventif.repository.UsuarioRepository;
 @Transactional
 class ServicesTest {
 
-	private static final LocalDate HOJE = LocalDate.now();
+	private static final LocalDateTime HOJE = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0)
+			.withNano(0);
 
 	@Autowired
 	private UsuarioService usuarioService;
@@ -86,8 +86,8 @@ class ServicesTest {
 
 		categoria = categoriaService.criar(categoriaForm("Tecnologia Teste"));
 
-		evento = eventoService.criar(eventoForm("Semana de TI", HOJE.minusDays(2), HOJE.plusDays(2), 100),
-				organizador.getId());
+		evento = eventoService.criar(eventoForm("Semana de TI", HOJE.minusDays(2).withHour(8),
+				HOJE.plusDays(2).withHour(22), 100), organizador.getId());
 		eventoService.alterarStatus(evento.getId(), StatusEvento.PUBLICADO);
 	}
 
@@ -116,7 +116,7 @@ class ServicesTest {
 
 	@Test
 	void rn02_impedeEventoComFimAntesDoInicio() {
-		EventoForm form = eventoForm("Evento invalido", HOJE, HOJE.minusDays(1), 10);
+		EventoForm form = eventoForm("Evento invalido", HOJE.withHour(8), HOJE.minusDays(1).withHour(10), 10);
 
 		assertThatThrownBy(() -> eventoService.criar(form, organizador.getId()))
 				.isInstanceOf(PeriodoInvalidoException.class);
@@ -124,7 +124,7 @@ class ServicesTest {
 
 	@Test
 	void rn02_impedeEventoComFimNoMesmoDiaEmHorarioAnterior() {
-		LocalDateTime inicio = HOJE.plusDays(3).atTime(18, 0);
+		LocalDateTime inicio = HOJE.plusDays(3).withHour(18).withMinute(0);
 		EventoForm form = eventoForm("Evento invalido no mesmo dia", inicio, inicio.minusHours(1), 10);
 
 		assertThatThrownBy(() -> eventoService.criar(form, organizador.getId()))
@@ -133,7 +133,7 @@ class ServicesTest {
 
 	@Test
 	void rn02_impedeAtividadeComFimAntesDoInicio() {
-		LocalDateTime inicio = HOJE.plusDays(1).atTime(10, 0);
+		LocalDateTime inicio = HOJE.plusDays(1).withHour(10).withMinute(0);
 		AtividadeForm form = atividadeForm("Invalida", inicio, inicio.minusHours(1), evento.getId());
 
 		assertThatThrownBy(() -> atividadeService.criar(form)).isInstanceOf(PeriodoInvalidoException.class);
@@ -141,7 +141,7 @@ class ServicesTest {
 
 	@Test
 	void rn02_impedeAtividadeForaDoPeriodoDoEvento() {
-		LocalDateTime inicio = HOJE.minusDays(5).atTime(10, 0);
+		LocalDateTime inicio = HOJE.minusDays(5).withHour(10).withMinute(0);
 		AtividadeForm form = atividadeForm("Fora do evento", inicio, inicio.plusHours(2), evento.getId());
 
 		assertThatThrownBy(() -> atividadeService.criar(form)).isInstanceOf(PeriodoInvalidoException.class)
@@ -150,7 +150,7 @@ class ServicesTest {
 
 	@Test
 	void rn02_impedeAtividadeAntesDoHorarioDeInicioDoEvento() {
-		LocalDateTime inicioEvento = HOJE.plusDays(3).atTime(14, 0);
+		LocalDateTime inicioEvento = HOJE.plusDays(3).withHour(14).withMinute(0);
 		Evento eventoComHorario = eventoService.criar(
 				eventoForm("Evento com horario", inicioEvento, inicioEvento.plusHours(4), 10),
 				organizador.getId());
@@ -167,10 +167,10 @@ class ServicesTest {
 
 	@Test
 	void rn03_impedeInscricaoEmEventoNaoPublicado() {
-		Evento rascunho = eventoService.criar(eventoForm("Rascunho", HOJE, HOJE.plusDays(1), 10),
-				organizador.getId());
+		Evento rascunho = eventoService.criar(eventoForm("Rascunho", HOJE.withHour(8),
+				HOJE.plusDays(1).withHour(22), 10), organizador.getId());
 		Atividade atividade = atividadeService.criar(atividadeForm("Atividade do rascunho",
-				HOJE.plusDays(1).atTime(10, 0), HOJE.plusDays(1).atTime(12, 0), rascunho.getId()));
+				HOJE.plusDays(1).withHour(10).withMinute(0), HOJE.plusDays(1).withHour(12).withMinute(0), rascunho.getId()));
 
 		assertThatThrownBy(() -> inscricaoService.inscrever(participante.getId(), atividade.getId()))
 				.isInstanceOf(EventoNaoPublicadoException.class);
@@ -180,7 +180,7 @@ class ServicesTest {
 
 	@Test
 	void rn04_impedeInscricaoDuplicadaNaMesmaAtividade() {
-		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).atTime(10, 0), 2);
+		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).withHour(10).withMinute(0), 2);
 		inscricaoService.inscrever(participante.getId(), atividade.getId());
 
 		assertThatThrownBy(() -> inscricaoService.inscrever(participante.getId(), atividade.getId()))
@@ -191,14 +191,14 @@ class ServicesTest {
 
 	@Test
 	void rn05_impedeInscricaoQuandoVagasDoEventoAcabaram() {
-		Evento eventoUmaVaga = eventoService.criar(eventoForm("Uma vaga", HOJE, HOJE.plusDays(1), 1),
-				organizador.getId());
+		Evento eventoUmaVaga = eventoService.criar(eventoForm("Uma vaga", HOJE.withHour(8),
+				HOJE.plusDays(1).withHour(22), 1), organizador.getId());
 		eventoService.alterarStatus(eventoUmaVaga.getId(), StatusEvento.PUBLICADO);
 
-		Atividade primeira = atividadeService.criar(atividadeForm("Primeira", HOJE.atTime(10, 0),
-				HOJE.atTime(12, 0), eventoUmaVaga.getId()));
-		Atividade segunda = atividadeService.criar(atividadeForm("Segunda", HOJE.atTime(14, 0),
-				HOJE.atTime(16, 0), eventoUmaVaga.getId()));
+		Atividade primeira = atividadeService.criar(atividadeForm("Primeira", HOJE.withHour(10).withMinute(0),
+				HOJE.withHour(12).withMinute(0), eventoUmaVaga.getId()));
+		Atividade segunda = atividadeService.criar(atividadeForm("Segunda", HOJE.withHour(14).withMinute(0),
+				HOJE.withHour(16).withMinute(0), eventoUmaVaga.getId()));
 
 		Usuario outro = criarUsuario("Outro", "outro@ifce.edu.br");
 		inscricaoService.inscrever(participante.getId(), primeira.getId());
@@ -242,7 +242,7 @@ class ServicesTest {
 
 	@Test
 	void rn07_impedeCertificadoDeEventoNaoEncerrado() {
-		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).atTime(10, 0), 2);
+		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).withHour(10).withMinute(0), 2);
 		Inscricao inscricao = inscricaoService.inscrever(participante.getId(), atividade.getId());
 		inscricaoService.registrarPresenca(inscricao.getId(), true);
 
@@ -253,7 +253,7 @@ class ServicesTest {
 
 	@Test
 	void rn07_impedeCertificadoSemPresenca() {
-		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).atTime(10, 0), 2);
+		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).withHour(10).withMinute(0), 2);
 		inscricaoService.inscrever(participante.getId(), atividade.getId());
 		eventoService.alterarStatus(evento.getId(), StatusEvento.ENCERRADO);
 
@@ -264,7 +264,7 @@ class ServicesTest {
 
 	@Test
 	void rn07_geraCertificadoComEventoEncerradoEPresenca() {
-		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).atTime(10, 0), 2);
+		Atividade atividade = criarAtividadeNoEvento("Java", HOJE.plusDays(1).withHour(10).withMinute(0), 2);
 		Inscricao inscricao = inscricaoService.inscrever(participante.getId(), atividade.getId());
 		inscricaoService.registrarPresenca(inscricao.getId(), true);
 		eventoService.alterarStatus(evento.getId(), StatusEvento.ENCERRADO);
@@ -284,9 +284,9 @@ class ServicesTest {
 
 	@Test
 	void rn07_somaCargaHorariaSomenteDasAtividadesComPresenca() {
-		Atividade primeira = criarAtividadeNoEvento("Java", HOJE.plusDays(1).atTime(10, 0), 2);
-		Atividade segunda = criarAtividadeNoEvento("Oficina", HOJE.plusDays(1).atTime(14, 0), 3);
-		Atividade semPresenca = criarAtividadeNoEvento("Palestra", HOJE.plusDays(2).atTime(9, 0), 1);
+		Atividade primeira = criarAtividadeNoEvento("Java", HOJE.plusDays(1).withHour(10).withMinute(0), 2);
+		Atividade segunda = criarAtividadeNoEvento("Oficina", HOJE.plusDays(1).withHour(14).withMinute(0), 3);
+		Atividade semPresenca = criarAtividadeNoEvento("Palestra", HOJE.plusDays(2).withHour(9).withMinute(0), 1);
 
 		Inscricao presencaPrimeira = inscricaoService.inscrever(participante.getId(), primeira.getId());
 		Inscricao presencaSegunda = inscricaoService.inscrever(participante.getId(), segunda.getId());
@@ -318,10 +318,6 @@ class ServicesTest {
 
 	private Atividade criarAtividadeNoEvento(String titulo, LocalDateTime inicio, int duracaoHoras) {
 		return atividadeService.criar(atividadeForm(titulo, inicio, inicio.plusHours(duracaoHoras), evento.getId()));
-	}
-
-	private EventoForm eventoForm(String titulo, LocalDate inicio, LocalDate fim, int vagas) {
-		return eventoForm(titulo, inicio.atStartOfDay(), fim.atTime(23, 59), vagas);
 	}
 
 	private EventoForm eventoForm(String titulo, LocalDateTime inicio, LocalDateTime fim, int vagas) {
